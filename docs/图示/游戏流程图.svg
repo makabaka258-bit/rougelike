@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1428" viewBox="0 0 1200 1428" role="img" aria-labelledby="ttl desc"><title id="ttl">一局游戏的流程</title><desc id="desc">从已解锁的武器中二选一，接受一位神的三选一祝福。打通随机房间，商人允许永久解锁。每一关必战固定首领，首胜夺回永久神力，再胜不重复领取。阵亡回到第一关。</desc>
+<defs><marker id="102C3D" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L14 7 L0 14 Z" fill="#102C3D"/></marker><marker id="086F70" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L14 7 L0 14 Z" fill="#086F70"/></marker><marker id="9C591A" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L14 7 L0 14 Z" fill="#9C591A"/></marker><marker id="AF432F" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L14 7 L0 14 Z" fill="#AF432F"/></marker><marker id="284C76" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L14 7 L0 14 Z" fill="#284C76"/></marker><marker id="3C5964" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L14 7 L0 14 Z" fill="#3C5964"/></marker><marker id="0C575F" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L14 7 L0 14 Z" fill="#0C575F"/></marker><marker id="E8B65B" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L14 7 L0 14 Z" fill="#E8B65B"/></marker></defs>
+<rect x="0" y="0" width="1200" height="1428" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<path d="M312 1344 H24 V367 H224" fill="none" stroke="#086F70" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#086F70)"/>
+<path d="M822 63 H721" fill="none" stroke="#AF432F" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#AF432F)"/>
+<path d="M987 705 H1138 V129" fill="none" stroke="#AF432F" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#AF432F)" stroke-dasharray="10,10"/>
+<path d="M813 1035 H1138 V705" fill="none" stroke="#AF432F" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10,10"/>
+<path d="M312 886 H55 V534 H224" fill="none" stroke="#086F70" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#086F70)"/>
+<path d="M470 118 V164" fill="none" stroke="#3C5964" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#3C5964)"/>
+<path d="M470 425 V478" fill="none" stroke="#3C5964" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#3C5964)"/>
+<path d="M470 591 V613 H285 V646" fill="none" stroke="#3C5964" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#3C5964)"/>
+<path d="M470 613 H784 V646" fill="none" stroke="#3C5964" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#3C5964)"/>
+<path d="M285 763 V792 H470 V824" fill="none" stroke="#3C5964" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#3C5964)"/>
+<path d="M784 763 V792 H470" fill="none" stroke="#3C5964" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M470 947 V979" fill="none" stroke="#3C5964" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#3C5964)"/>
+<path d="M470 1092 V1123 H279 V1150" fill="none" stroke="#3C5964" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#3C5964)"/>
+<path d="M470 1123 H784 V1150" fill="none" stroke="#3C5964" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#3C5964)"/>
+<path d="M279 1262 V1271 H470 V1284" fill="none" stroke="#3C5964" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#3C5964)"/>
+<path d="M784 1262 V1271 H470" fill="none" stroke="#3C5964" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M626 1344 H789" fill="none" stroke="#086F70" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#086F70)"/>
+<rect x="228" y="8" width="488" height="110" rx="16" fill="#102C3D" stroke="#102C3D" stroke-width="2"/>
+<text x="472.0" y="53.0" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="29" font-weight="700" text-anchor="middle" letter-spacing="0">首次出发或重生</text>
+<text x="472.0" y="92.0" fill="#E4F9F4" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="24" font-weight="400" text-anchor="middle" letter-spacing="0">读取永久记录，重置本局状态</text>
+<rect x="825" y="8" width="348" height="116" rx="16" fill="#FFF0EB" stroke="#E1A695" stroke-width="2"/>
+<text x="999.0" y="56.0" fill="#AF432F" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="29" font-weight="700" text-anchor="middle" letter-spacing="0">阿波罗阵亡</text>
+<text x="999.0" y="95.0" fill="#AF432F" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="24" font-weight="400" text-anchor="middle" letter-spacing="0">清空本局，返回起点</text>
+<rect x="228" y="169" width="488" height="110" rx="16" fill="#E1F3EE" stroke="#92C8BE" stroke-width="2"/>
+<text x="472.0" y="214.0" fill="#0C575F" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="29" font-weight="700" text-anchor="middle" letter-spacing="0">随机两把已解锁武器</text>
+<text x="472.0" y="253.0" fill="#0C575F" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="24" font-weight="400" text-anchor="middle" letter-spacing="0">选一把，搭配至多三种神力</text>
+<rect x="228" y="318" width="488" height="108" rx="16" fill="#F5F8F7" stroke="#ACC2C5" stroke-width="2"/>
+<text x="472.0" y="362.0" fill="#102C3D" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="29" font-weight="700" text-anchor="middle" letter-spacing="0">生成当前关卡</text>
+<text x="472.0" y="401.0" fill="#102C3D" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="24" font-weight="400" text-anchor="middle" letter-spacing="0">从第一关起步，关间可换神力</text>
+<rect x="762" y="168" width="306" height="113" rx="16" fill="#FFF2D8" stroke="#D6B575" stroke-width="2"/>
+<text x="915.0" y="214.5" fill="#9C591A" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="28" font-weight="700" text-anchor="middle" letter-spacing="0">随机一位神</text>
+<text x="915.0" y="253.5" fill="#9C591A" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="400" text-anchor="middle" letter-spacing="0">随机抽三种，选一种</text>
+<path d="M716 222 H758" fill="none" stroke="#9C591A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#9C591A)"/>
+<path d="M915 282 V370 H721" fill="none" stroke="#9C591A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#9C591A)"/>
+<rect x="228" y="481" width="488" height="110" rx="16" fill="#F5F8F7" stroke="#A5BFC2" stroke-width="2"/>
+<text x="472.0" y="526.0" fill="#102C3D" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="29" font-weight="700" text-anchor="middle" letter-spacing="0">查看门上的房间图标</text>
+<text x="472.0" y="565.0" fill="#102C3D" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="24" font-weight="400" text-anchor="middle" letter-spacing="0">从可达出口中选一条路</text>
+<rect x="87" y="650" width="396" height="113" rx="16" fill="#FFF2D8" stroke="#D6B575" stroke-width="2"/>
+<text x="285.0" y="696.5" fill="#9C591A" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="29" font-weight="700" text-anchor="middle" letter-spacing="0">商人房</text>
+<text x="285.0" y="735.5" fill="#9C591A" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="400" text-anchor="middle" letter-spacing="0">可不买，购新武器即永久解锁</text>
+<rect x="581" y="650" width="406" height="113" rx="16" fill="#E1F3EE" stroke="#92C8BE" stroke-width="2"/>
+<text x="784.0" y="696.5" fill="#0C575F" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="29" font-weight="700" text-anchor="middle" letter-spacing="0">战斗房</text>
+<text x="784.0" y="735.5" fill="#0C575F" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="400" text-anchor="middle" letter-spacing="0">清场后得祝福、强化或金币</text>
+<path d="M470 827 L626 886 L470 945 L314 886 Z" fill="#102C3D" stroke="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<text x="470" y="895" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="27" font-weight="700" text-anchor="middle" letter-spacing="0">到关底了吗？</text>
+<rect x="151.5" y="867" width="45" height="38" rx="8" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="174" y="894" fill="#086F70" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="700" text-anchor="middle" letter-spacing="0">否</text>
+<rect x="491.5" y="944" width="45" height="38" rx="8" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="514" y="971" fill="#0C575F" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="700" text-anchor="middle" letter-spacing="0">是</text>
+<rect x="128" y="982" width="685" height="110" rx="16" fill="#102C3D" stroke="#102C3D" stroke-width="2"/>
+<text x="470.5" y="1027.0" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="29" font-weight="700" text-anchor="middle" letter-spacing="0">迎战本关固定 Boss</text>
+<text x="470.5" y="1066.0" fill="#E4F9F4" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="400" text-anchor="middle" letter-spacing="0">首次击败前持有神力，此后只用自身招式</text>
+<rect x="77" y="1154" width="405" height="107" rx="16" fill="#FFF2D8" stroke="#D6B575" stroke-width="2"/>
+<text x="279.5" y="1197.5" fill="#9C591A" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="29" font-weight="700" text-anchor="middle" letter-spacing="0">首次击败</text>
+<text x="279.5" y="1236.5" fill="#9C591A" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="24" font-weight="400" text-anchor="middle" letter-spacing="0">夺回神力，立即永久保存</text>
+<rect x="582" y="1154" width="405" height="107" rx="16" fill="#E1F3EE" stroke="#92C8BE" stroke-width="2"/>
+<text x="784.5" y="1197.5" fill="#0C575F" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="29" font-weight="700" text-anchor="middle" letter-spacing="0">再次击败</text>
+<text x="784.5" y="1236.5" fill="#0C575F" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="400" text-anchor="middle" letter-spacing="0">获当局奖励，不重复授予神力</text>
+<path d="M470 1285 L626 1344 L470 1403 L314 1344 Z" fill="#102C3D" stroke="none" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<text x="470" y="1353" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="27" font-weight="700" text-anchor="middle" letter-spacing="0">第六关？</text>
+<rect x="82.5" y="1325" width="183" height="38" rx="8" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="174" y="1352" fill="#086F70" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="700" text-anchor="middle" letter-spacing="0">否，进入下一关</text>
+<rect x="672.5" y="1325" width="45" height="38" rx="8" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="695" y="1352" fill="#086F70" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="700" text-anchor="middle" letter-spacing="0">是</text>
+<rect x="795" y="1289" width="385" height="110" rx="16" fill="#086F70" stroke="#086F70" stroke-width="2"/>
+<text x="987.5" y="1334.0" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="29" font-weight="700" text-anchor="middle" letter-spacing="0">六种神力归位</text>
+<text x="987.5" y="1373.0" fill="#E4F9F4" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="24" font-weight="400" text-anchor="middle" letter-spacing="0">触发结局，记录通关</text>
+<rect x="1007.0" y="684" width="68" height="38" rx="8" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="1041" y="711" fill="#AF432F" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="700" text-anchor="middle" letter-spacing="0">阵亡</text>
+<rect x="942.0" y="1016" width="68" height="38" rx="8" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="976" y="1043" fill="#AF432F" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="700" text-anchor="middle" letter-spacing="0">阵亡</text>
+<rect x="584.0" y="1104" width="68" height="38" rx="8" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="618" y="1131" fill="#3C5964" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="700" text-anchor="middle" letter-spacing="0">获胜</text>
+<text x="755" y="482" fill="#3C5964" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="24" font-weight="400" text-anchor="start" letter-spacing="0">重生时更换地图种子</text>
+<text x="755" y="524" fill="#3C5964" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="24" font-weight="400" text-anchor="start" letter-spacing="0">商人随机出现</text>
+<text x="755" y="566" fill="#3C5964" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="24" font-weight="400" text-anchor="start" letter-spacing="0">两类战斗都可能阵亡</text></svg>

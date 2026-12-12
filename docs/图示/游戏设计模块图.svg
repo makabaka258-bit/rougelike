@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1370" viewBox="0 0 1200 1370" role="img" aria-labelledby="ttl desc"><title id="ttl">游戏设计模块图</title><desc id="desc">两位开发者共同确定内容和事件。甲负责战斗、变形、神力反应和首领行为。乙负责流程、地图、奖励、商人、进度和存档。</desc>
+<defs><marker id="102C3D" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L14 7 L0 14 Z" fill="#102C3D"/></marker><marker id="086F70" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L14 7 L0 14 Z" fill="#086F70"/></marker><marker id="9C591A" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L14 7 L0 14 Z" fill="#9C591A"/></marker><marker id="AF432F" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L14 7 L0 14 Z" fill="#AF432F"/></marker><marker id="284C76" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L14 7 L0 14 Z" fill="#284C76"/></marker><marker id="3C5964" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L14 7 L0 14 Z" fill="#3C5964"/></marker><marker id="0C575F" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L14 7 L0 14 Z" fill="#0C575F"/></marker><marker id="E8B65B" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L14 7 L0 14 Z" fill="#E8B65B"/></marker></defs>
+<rect x="0" y="0" width="1200" height="1370" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<rect x="16" y="0" width="1168" height="170" rx="20" fill="#102C3D" stroke="none" stroke-width="0"/>
+<text x="600" y="53" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="32" font-weight="700" text-anchor="middle" letter-spacing="0">共同维护    内容配置与事件约定</text>
+<text x="600" y="102" fill="#DCEDEA" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="26" font-weight="400" text-anchor="middle" letter-spacing="0">关卡与首领表　　武器与形态表　　神力与反应表　　祝福与商品表</text>
+<text x="600" y="143" fill="#C3DEDD" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="400" text-anchor="middle" letter-spacing="0">每项内容使用固定编号，改名字时无需重写存档。</text>
+<path d="M600 171 V225" fill="none" stroke="#3C5964" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#3C5964)"/>
+<rect x="236" y="230" width="728" height="120" rx="16" fill="#E7EFFA" stroke="#92ABC7" stroke-width="2"/>
+<text x="600.0" y="281.0" fill="#284C76" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="31" font-weight="700" text-anchor="middle" letter-spacing="0">乙    单局流程</text>
+<text x="600.0" y="320.0" fill="#284C76" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="26" font-weight="400" text-anchor="middle" letter-spacing="0">出发选择、房间切换、首领结算、重生与结局</text>
+<path d="M380 350 V384 H296 V423" fill="none" stroke="#086F70" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#086F70)"/>
+<path d="M820 350 V384 H904 V423" fill="none" stroke="#284C76" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#284C76)"/>
+<rect x="11" y="427" width="552" height="534" rx="18" fill="#E1F3EE" stroke="#ABD4C9" stroke-width="2"/>
+<rect x="637" y="427" width="552" height="534" rx="18" fill="#E7EFFA" stroke="#B2C7DF" stroke-width="2"/>
+<text x="288" y="483" fill="#0C575F" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="32" font-weight="700" text-anchor="middle" letter-spacing="0">甲    战斗与交互</text>
+<text x="912" y="483" fill="#284C76" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="32" font-weight="700" text-anchor="middle" letter-spacing="0">乙    关卡与成长</text>
+<rect x="41" y="510" width="492" height="96" rx="13" fill="white" stroke="none" stroke-width="1"/>
+<text x="61" y="548" fill="#0C575F" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="27" font-weight="700" text-anchor="start" letter-spacing="0">玩家动作与变形</text>
+<text x="61" y="586" fill="#102C3D" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="24" font-weight="400" text-anchor="start" letter-spacing="0">移动、闪避、两种形态与衔接</text>
+<rect x="667" y="510" width="492" height="96" rx="13" fill="white" stroke="none" stroke-width="1"/>
+<text x="687" y="548" fill="#284C76" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="27" font-weight="700" text-anchor="start" letter-spacing="0">随机地图与房间</text>
+<text x="687" y="586" fill="#102C3D" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="24" font-weight="400" text-anchor="start" letter-spacing="0">按种子生成路径、地形与遭遇</text>
+<rect x="41" y="619" width="492" height="96" rx="13" fill="white" stroke="none" stroke-width="1"/>
+<text x="61" y="657" fill="#0C575F" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="27" font-weight="700" text-anchor="start" letter-spacing="0">神力与环境反应</text>
+<text x="61" y="695" fill="#102C3D" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="24" font-weight="400" text-anchor="start" letter-spacing="0">三个槽位、状态判定与反应顺序</text>
+<rect x="667" y="619" width="492" height="96" rx="13" fill="white" stroke="none" stroke-width="1"/>
+<text x="687" y="657" fill="#284C76" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="27" font-weight="700" text-anchor="start" letter-spacing="0">开局抽取与房间奖励</text>
+<text x="687" y="695" fill="#102C3D" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="24" font-weight="400" text-anchor="start" letter-spacing="0">武器二选一、祝福三选一、强化</text>
+<rect x="41" y="728" width="492" height="96" rx="13" fill="white" stroke="none" stroke-width="1"/>
+<text x="61" y="766" fill="#0C575F" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="27" font-weight="700" text-anchor="start" letter-spacing="0">敌人与固定首领</text>
+<text x="61" y="804" fill="#102C3D" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="24" font-weight="400" text-anchor="start" letter-spacing="0">读取归还记录，启用对应招式</text>
+<rect x="667" y="728" width="492" height="96" rx="13" fill="white" stroke="none" stroke-width="1"/>
+<text x="687" y="766" fill="#284C76" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="27" font-weight="700" text-anchor="start" letter-spacing="0">商人与交易</text>
+<text x="687" y="804" fill="#102C3D" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="24" font-weight="400" text-anchor="start" letter-spacing="0">校验金币、解锁武器、询问换装</text>
+<rect x="41" y="837" width="492" height="96" rx="13" fill="white" stroke="none" stroke-width="1"/>
+<text x="61" y="875" fill="#0C575F" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="27" font-weight="700" text-anchor="start" letter-spacing="0">战斗反馈</text>
+<text x="61" y="913" fill="#102C3D" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="24" font-weight="400" text-anchor="start" letter-spacing="0">受击提示、招式预警与反应表现</text>
+<rect x="667" y="837" width="492" height="96" rx="13" fill="white" stroke="none" stroke-width="1"/>
+<text x="687" y="875" fill="#284C76" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="27" font-weight="700" text-anchor="start" letter-spacing="0">进度与选择界面</text>
+<text x="687" y="913" fill="#102C3D" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="24" font-weight="400" text-anchor="start" letter-spacing="0">展示已解锁、已携带和本局资源</text>
+<path d="M287 962 V1041" fill="none" stroke="#086F70" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#086F70)"/>
+<path d="M913 962 V1041" fill="none" stroke="#284C76" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#284C76)"/>
+<rect x="161.0" y="980" width="252" height="38" rx="8" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="287" y="1007" fill="#086F70" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="700" text-anchor="middle" letter-spacing="0">清场、击败首领、阵亡</text>
+<rect x="775.5" y="980" width="275" height="38" rx="8" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="913" y="1007" fill="#284C76" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="700" text-anchor="middle" letter-spacing="0">购买、选定、进入下一关</text>
+<rect x="59" y="1046" width="1082" height="108" rx="16" fill="#102C3D" stroke="#102C3D" stroke-width="2"/>
+<text x="600.0" y="1090.0" fill="white" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="30" font-weight="700" text-anchor="middle" letter-spacing="0">乙    统一结算，通知双方刷新</text>
+<text x="600.0" y="1129.0" fill="#E4F9F4" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="400" text-anchor="middle" letter-spacing="0">房间交付遭遇配置，战斗返回结果，每项奖励或交易只结算一次。</text>
+<path d="M309 1154 V1216" fill="none" stroke="#9C591A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#9C591A)"/>
+<path d="M891 1154 V1216" fill="none" stroke="#284C76" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#284C76)"/>
+<rect x="12" y="1220" width="569" height="128" rx="16" fill="#FFF2D8" stroke="#DDBD80" stroke-width="2"/>
+<text x="296.5" y="1274.0" fill="#9C591A" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="30" font-weight="700" text-anchor="middle" letter-spacing="0">永久存档</text>
+<text x="296.5" y="1313.0" fill="#9C591A" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="400" text-anchor="middle" letter-spacing="0">已夺回神力、已解锁武器、通关记录</text>
+<rect x="619" y="1220" width="569" height="128" rx="16" fill="#E7EFFA" stroke="#92ABC7" stroke-width="2"/>
+<text x="903.5" y="1274.0" fill="#284C76" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="30" font-weight="700" text-anchor="middle" letter-spacing="0">本局数据</text>
+<text x="903.5" y="1313.0" fill="#284C76" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="25" font-weight="400" text-anchor="middle" letter-spacing="0">种子、路线、装备、祝福、强化、金币</text>
+<rect x="252.0" y="1166" width="114" height="38" rx="8" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="309" y="1193" fill="#9C591A" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="700" text-anchor="middle" letter-spacing="0">立即保存</text>
+<rect x="822.5" y="1166" width="137" height="38" rx="8" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="891" y="1193" fill="#284C76" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" font-size="23" font-weight="700" text-anchor="middle" letter-spacing="0">重生时重置</text></svg>
