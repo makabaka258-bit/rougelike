@@ -33,10 +33,9 @@ public static class CombatChecks
         }
         void Walk(Vector3 axis,int frames)
         {
-            for (int i=0;i<frames;i++) room.Player.Tick(.025f,axis,axis,i==0,false,false,false);
+            for (int i=0;i<frames;i++) room.Player.Tick(.025f,new CombatInput{move=axis,aim=axis,dodge=i==0});
         }
         var ahead=Vector3.forward;
-        var idle=Vector3.zero;
         room.Resolved+=Receive;
         try
         {
@@ -53,18 +52,21 @@ public static class CombatChecks
             Expect(room.Player.transform.position.x < 5,"dash blocked by cover");
             hall.StartPractice(0);
             var h=room.Player;
-            h.Tick(.025f,Vector3.right,ahead,true,false,false,false);
+            h.Tick(.025f,new CombatInput{move=Vector3.right,aim=ahead,dodge=true});
             h.Hit(50);
             Expect(h.Life==100 && h.transform.position.x>0,"dodge immunity");
             var request=new RoomRequest { runId="r",roomId="c",settlementId="s",spawn=Vector3.zero,
                 bounds=new Rect(-11,-7,22,14),enemies=new[]{new EnemySpawn(EnemyKind.Pursuer,0,2)} };
             room.Begin(request);
             h=room.Player;
-            h.Tick(.025f,idle,ahead,false,false,true,false);
+            void Attack(int count)
+            {
+                for(int i=0;i<count;i++) h.Tick(.025f,new CombatInput{aim=ahead,attack=i==0});
+            }
+            Attack(14);
             Expect(room.Enemies[0].Marked && room.Enemies[0].Life==40,"sweep");
             Expect(h.TransformWeapon() && h.Transformed && !h.TransformWeapon(),"bow and transform lock");
-            for(int i=0;i<20;i++) h.Tick(.025f,idle,ahead,false,false,true,false);
-            h.Tick(.025f,idle,ahead,false,false,false,true);
+            Attack(6);
             Step(10);
             room.ResolveIfDone();
             Expect(result.cleared && !result.died && result.settlementId=="s" && results==1,"mark burst and exactly one result");
@@ -74,10 +76,10 @@ public static class CombatChecks
             request.enemies[0]=new EnemySpawn(EnemyKind.Pursuer,0,1.6f);
             room.Begin(request);
             h=room.Player;
-            h.Tick(.025f,idle,ahead,false,false,true,false);
+            Attack(7);
             Expect(h.Notes==1 && h.TransformWeapon(),"twin blades");
-            for(int i=0;i<10;i++) h.Tick(.025f,idle,ahead,false,false,true,false);
-            Expect(h.Notes==0 && room.Enemies[0].Life==27,"lyre burst");
+            Attack(6);
+            Expect(h.Notes==0 && room.Enemies[0].Life==24,"lyre morph burst");
             h.Hit(150);
             room.ResolveIfDone();
             room.ResolveIfDone();

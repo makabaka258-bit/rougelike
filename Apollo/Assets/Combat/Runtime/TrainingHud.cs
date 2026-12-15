@@ -10,7 +10,6 @@ namespace Apollo.Combat
         GUIStyle text;
         Font font;
         readonly Color ink = Hex("0C1020"), muted = Hex("ADB8D4");
-        static readonly string[] names = { "弦月镰", "长弓", "双刀", "里拉琴" };
         static readonly string[] modes = { "九庭遗迹", "潮汐守卫", "浅水试验" };
 
         void Awake()
@@ -86,7 +85,17 @@ namespace Apollo.Combat
                 float width = enemy.Boss ? 138 : 54;
                 RectFill(x-width/2-2,y-2,width+4,9,ink);
                 RectFill(x-width/2,y,width * enemy.Life / enemy.MaxLife,5, enemy.Marked ? Ice : Rose);
-                if (enemy.WindingUp) Label(x-40,y-35,80,"!",Rose,26,TextAnchor.MiddleCenter);
+                if (enemy.WindingUp)
+                {
+                    RectFill(x-width/2,y+8,width*enemy.Warning,3,Gold);
+                    Label(x-40,y-35,80,"!",Rose,26,TextAnchor.MiddleCenter);
+                }
+                if (enemy==hero.Target)
+                {
+                    Label(x-48,y-30,96,"锁定",Ice,16,TextAnchor.MiddleCenter);
+                    RectFill(x-width/2-7,y-5,3,15,Ice);
+                    RectFill(x+width/2+4,y-5,3,15,Ice);
+                }
             }
 
             if (hall.Mode == 0) DrawMap(w,h);
@@ -96,19 +105,43 @@ namespace Apollo.Combat
             RectFill(46,41,190,7,Hex("332B44"));
             RectFill(46,41,1.9f * hero.Life,7,Gold);
             RectFill(46,53,190 * hero.DashReady,3,Ice);
-            int form = (int)hero.Equipped * 2 + (hero.Transformed ? 1 : 0);
-            Label(262,7,175,names[form],Gold,21);
-            Label(262,34,210,form == 0 ? "扇扫 · 附加月痕" : form == 1 ?
-                "蓄力 " + Mathf.RoundToInt(hero.Charge*100) + "% · 引爆月痕" :
-                "音符  " + hero.Notes + " / 5",muted,15);
+            string state = hero.Phase switch
+            {
+                AttackPhase.Charging=>"蓄力 "+Mathf.RoundToInt(hero.Charge*100)+"%",
+                AttackPhase.Windup=>"起手", AttackPhase.Active=>"出招",
+                AttackPhase.Recovery=>"收招 · 可闪避", _=>"就绪"
+            };
+            string action = hero.Phase!=AttackPhase.Ready && hero.Action==Strike.Morph ? "变形斩" :
+                hero.Stage>0 ? hero.Stage+" / 4" : "";
+            Label(262,7,214,hero.Form.Name+"   "+action,Gold,21);
+            Label(262,34,213,state+(hero.Equipped==Weapon.Lyre?"   音符 "+hero.Notes:""),muted,15);
             Label(0,9,w,"A P O L L O     /     " + modes[hall.Mode],White,21,TextAnchor.MiddleCenter);
             Label(0,36,w,"敌方剩余   " + remaining + (hall.Mode == 0 ? "    /    地图 " + hall.Map.seed : ""),muted,14,TextAnchor.MiddleCenter);
             Label(w-429,9,396,"F1  遗迹      F2  首领      F3  神力",Gold,18,TextAnchor.MiddleRight);
             Label(w-459,35,426,hall.Mode == 1 ? (hall.Returned ? "已归还 · 无回声" : "未归还 · 有回声") + "   B 切换" :
                 hall.Mode == 2 ? "指向水面   1 降疫   2 琴律   3 净化   T 断流" : "M  地图     N  换图     E  在中央庭南侧祭坛换装",muted,16,TextAnchor.MiddleRight);
 
+            if (!hall.Survey)
+            {
+                string special=hero.Form.Model switch
+                {
+                    0=>"引月 · 两倍范围拉拽",1=>"贯日 · 按住蓄力，松开贯穿",
+                    2=>"疾影 · 沿途穿斩",3=>"颂歌 · 滚轮切换目标",_=>"特殊攻击"
+                };
+                RectFill(14,h-98,284,34,ink);
+                Label(23,h-95,270,"右键   "+special,Gold,16);
+                if(hero.BuffCooldown>0)
+                {
+                    string bonus=hero.Buff switch {Blessing.Guard=>"防御 +10%",Blessing.Might=>"攻击 +15%",
+                        Blessing.Tempo=>"攻速 +20%",_=>""};
+                    RectFill(14,80,285,40,ink);
+                    Label(24,84,270,(hero.BuffTime>0?bonus+"  "+hero.BuffTime.ToString("0.0")+"s   ":"")+
+                        "颂歌冷却 "+hero.BuffCooldown.ToString("0.0")+"s",Ice,16);
+                    RectFill(14,117,285*hero.BuffTime/15,3,Ice);
+                }
+            }
             RectFill(0,h-51,w,51,ink);
-            Label(0,h-41,w,"WASD  移动       鼠标  瞄准       左键  攻击 / 按住蓄弓       Q / 右键  变形       空格  闪避       Tab  换装       R  重试",
+            Label(0,h-41,w,"WASD  移动       鼠标  瞄准       左键  四段连击       Q  变形 / 接普攻变形斩       空格  闪避       Tab  换装       R  重试",
                   White,18,TextAnchor.MiddleCenter);
             if (hall.Waiting && !hall.Survey)
             {

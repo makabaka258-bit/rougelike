@@ -11,7 +11,7 @@ namespace Apollo.Combat
         public CombatRoom Room { get; private set; }
         public int Mode { get; private set; }
         public bool Returned { get; private set; }
-        public bool Waiting { get; private set; }
+        public bool Waiting => Room.Waiting;
         public string Outcome { get; private set; }
         Weapon weapon;
         public TrainingMap Map { get; private set; }
@@ -31,6 +31,7 @@ namespace Apollo.Combat
             cameraOffset = Room.view.transform.position;
             Room.Resolved += OnResolved;
             Room.Interacted += UseAltar;
+            Room.SwapRequested += Swap;
             StartPractice(0);
             if (Application.isBatchMode && Array.IndexOf(Environment.GetCommandLineArgs(), "-verifyTraining") >= 0)
                 StartCoroutine(VerifyBuild());
@@ -41,10 +42,19 @@ namespace Apollo.Combat
         {
             yield return null;
             bool valid = Map.Walkable == Map.Connected && Room.Enemies.Count == 15 &&
-                Room.Player.forms.Length == 4 && Room.Player.TransformWeapon();
+                Room.Player.forms.Length >= 4 && Room.Player.TransformWeapon();
+            var hero=Room.Player;
+            hero.Tick(.02f,new CombatInput{aim=Vector3.forward,specialDown=true,special=true});
+            valid &= hero.Phase==AttackPhase.Charging;
+            hero.Tick(.1f,new CombatInput{aim=Vector3.forward,specialUp=true});
+            valid &= hero.Phase==AttackPhase.Active;
             StartPractice(1);
             yield return null;
             valid &= Room.Enemies.Count == 1 && Room.Enemies[0].HasEcho;
+            Room.Player.Equip(Weapon.Lyre);
+            Room.Player.TransformWeapon();
+            Room.Player.Tick(.2f,new CombatInput{aim=Vector3.forward,specialDown=true});
+            valid &= Room.Player.BuffCooldown==20 && Room.Player.Target==Room.Enemies[0];
             StartPractice(2);
             yield return null;
             valid &= Room.Cast(0, Vector3.zero) && Room.Cast(1, Vector3.zero) && Room.FogCount == 7;
@@ -86,8 +96,9 @@ namespace Apollo.Combat
                 for (int i = 0; i < 7; i++) request.pools[i] = Vector3.right * (i - 3) * 2;
             }
             Room.Begin(request);
+            lastKick=Vector3.zero;
             Room.view.transform.position = cameraOffset + (mode == 0 ? request.spawn : Vector3.zero);
-            Waiting = Room.Paused = true;
+            Room.Waiting = true;
             Outcome = "";
         }
 
@@ -108,21 +119,26 @@ namespace Apollo.Combat
             Room.Player.Equip(weapon);
         }
 
+        Vector3 lastKick;
         void LateUpdate()
         {
             var cam = Room.view;
             cam.orthographicSize = Mode == 0 ? Mathf.Max(9.4f, 11f / cam.aspect) : Mathf.Max(9.1f, 13.3f / cam.aspect);
+            cam.transform.position-=lastKick;
             if (Mode == 0)
             {
                 Vector3 target = cameraOffset + Room.Player.transform.position;
                 cam.transform.position = Vector3.Lerp(cam.transform.position, target, 1 - Mathf.Exp(-10 * Time.deltaTime));
             }
+            else cam.transform.position=cameraOffset;
+            lastKick=Room.Finished ? Vector3.zero : Room.CameraKick;
+            cam.transform.position+=lastKick;
         }
 
         public void ToggleMap()
         {
             Survey = !Survey;
-            Room.Paused = Survey || Waiting;
+            Room.Paused = Survey;
         }
         void Update()
         {
@@ -144,12 +160,8 @@ namespace Apollo.Combat
                 StartPractice(1);
             }
             if (Room.Finished || Survey) return;
-            if (Input.GetKeyDown(KeyCode.Tab)) Swap();
             if (Mode == 2 && Input.GetKeyDown(KeyCode.T)) Room.ToggleChannel();
-            if (Waiting && (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.S) ||
-                Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.Space) || Input.GetMouseButton(0) ||
-                Input.GetKey(KeyCode.Return) || Input.GetKey(KeyCode.Alpha1)))
-                Waiting = Room.Paused = false;
+            if (Waiting && Input.GetKeyDown(KeyCode.Return)) Room.Waiting=false;
         }
     }
 }

@@ -11,6 +11,8 @@ namespace Apollo.Combat
         public int MaxLife { get; private set; }
         public bool Marked => mark > 0;
         public bool WindingUp => windup > 0;
+        public bool Staggered => stagger > 0;
+        public float Warning => WindingUp ? 1 - windup / (Boss ? .83f : .48f) : 0;
         public bool HasEcho { get; private set; }
         public int Echoes { get; private set; }
         public bool Boss => Kind == EnemyKind.TideKeeper;
@@ -19,7 +21,11 @@ namespace Apollo.Combat
         Transform core, symbol;
         Color color;
         Vector3 aim, lastWave, waveOrigin, shove;
-        float recovery, windup, mark, flash, echo;
+        float recovery, windup, mark, flash, echo, stagger;
+        public void PullTo(Vector3 destination)
+        {
+            shove = Flat(destination - transform.position);
+        }
         int step;
         bool wave, alerted;
 
@@ -60,15 +66,30 @@ namespace Apollo.Combat
             if (arrow && Marked)
             {
                 mark = 0;
-                damage += 36;
+                damage += room.Player.ScaleDamage(36);
                 room.Ring(transform.position, 1.3f, Ice);
             }
             if (applyMark) mark = 4;
             shove += push * (Boss ? .2f : 1);
             Life = Mathf.Max(0, Life - damage);
             flash = .1f;
+            if (damage > 0)
+            {
+                room.Impact(transform.position, damage);
+                if (!Boss)
+                {
+                    stagger = damage >= 26 ? .22f : .095f;
+                    if (WindingUp && damage >= 26)
+                    {
+                        windup = 0;
+                        recovery = .35f;
+                        ClearWarning();
+                    }
+                }
+            }
             if (Life == 0)
             {
+                ClearWarning();
                 room.Ring(transform.position, 1, Gold);
                 gameObject.SetActive(false);
             }
@@ -89,19 +110,29 @@ namespace Apollo.Combat
             {
                 var offset = shove * Mathf.Min(1, 11 * dt);
                 motor.Move(offset);
+                room.Constrain(transform,motor.radius);
                 shove -= offset;
+                delta = Flat(room.Player.transform.position - transform.position);
+                dist = delta.magnitude;
             }
             if (echo > 0 && (echo -= dt) <= 0)
             {
                 Echoes++;
                 room.Wave(waveOrigin, lastWave, true);
             }
+            if (Staggered) { stagger -= dt; return; }
             recovery -= dt;
             if (WindingUp)
             {
                 windup -= dt;
+                if (warning)
+                {
+                    float progress = Mathf.Clamp01(1 - windup / (Boss ? .83f : .48f));
+                    fill.localScale = new Vector3(progress,1,progress);
+                }
                 if (windup <= 0)
                 {
+                    ClearWarning();
                     if (Kind == EnemyKind.Oracle) room.Shoot(transform.position, aim, 0, true);
                     else if (wave)
                     {
@@ -112,7 +143,7 @@ namespace Apollo.Combat
                     }
                     else if (dist <= Reach && (Boss || Vector3.Dot(delta.normalized, aim) > .12f)
                              && !room.Blocked(transform.position, delta))
-                        room.Player.Hit(Boss ? 24 : 13);
+                        room.Player.Hit(Boss ? 24 : 13,delta.normalized);
                     recovery = Boss ? 1.45f : Kind == EnemyKind.Oracle ? 1.66f : .85f;
                 }
                 return;
@@ -137,8 +168,36 @@ namespace Apollo.Combat
                 wave = Boss && ranged;
                 step++;
                 windup = Boss ? .83f : .48f;
-                if (ranged) room.Lane(transform.position, aim, Boss ? 3.6f : .21f, windup);
-                else room.Ring(transform.position, Reach, Rose, windup);
+                Telegraph(ranged);
+            }
+        }
+        Transform warning, fill;
+        void ClearWarning()
+        {
+            if (warning) Destroy(warning.gameObject);
+            warning = null;
+        }
+
+        void Telegraph(bool ranged)
+        {
+            warning = Group(transform,"Warning",Vector3.up * .12f);
+            fill = Group(warning,"Countdown",Vector3.zero);
+            fill.localScale = Vector3.zero;
+            if (ranged)
+            {
+                float width = Boss ? 3.6f : .32f;
+                for (int i=-1;i<=1;i+=2)
+                    Box(warning,room.stone,Rose,new Vector3(i*width*.5f,0,5),new Vector3(.055f,.04f,10));
+                Box(fill,room.stone,Gold,Vector3.forward*5,new Vector3(.09f,.05f,10));
+                return;
+            }
+            int arc = Boss ? 360 : 166;
+            for(int i=0; i<=arc; i+=10)
+            {
+                float a = i - arc*.5f;
+                Vector3 point = Turn(Vector3.forward,a)*Reach;
+                Box(warning,room.stone,Rose,point,new Vector3(Reach*.15f,.045f,.09f),a);
+                Box(fill,room.stone,Gold,point,new Vector3(Reach*.12f,.055f,.06f),a);
             }
         }
         float Reach => Boss ? 3.45f : 1.78f;
