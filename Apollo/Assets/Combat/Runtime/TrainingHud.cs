@@ -4,7 +4,7 @@ using static Apollo.Combat.Blocks;
 namespace Apollo.Combat
 {
     [RequireComponent(typeof(TrainingHall))]
-    public sealed class TrainingHud : MonoBehaviour
+    public sealed partial class TrainingHud : MonoBehaviour
     {
         TrainingHall hall;
         GUIStyle text;
@@ -67,7 +67,8 @@ namespace Apollo.Combat
 
         void OnGUI()
         {
-            if (!hall.Room || !hall.Room.Player || Event.current.type != EventType.Repaint) return;
+            if (!hall.Room || !hall.Room.Player) return;
+            if(!hall.TuningOpen && Event.current.type!=EventType.Repaint) return;
             text ??= new GUIStyle(GUI.skin.label) { font = font, wordWrap = false, clipping = TextClipping.Clip };
             var room = hall.Room;
             var hero = room.Player;
@@ -75,6 +76,23 @@ namespace Apollo.Combat
             float w = Screen.width / scale, h = Screen.height / scale;
             var prev = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale,scale,1));
+            if (hall.TuningOpen && Event.current.type!=EventType.Repaint)
+            {
+                DrawPanel(w,h);
+                GUI.matrix=prev;
+                return;
+            }
+            if(hero.Form.Tracking && !hall.Survey)
+            {
+                var center=hero.transform.position;
+                for(int i=0;i<128;i++)
+                {
+                    var edge=center+Turn(Vector3.forward,i*360f/128)*TargetSelector.Range;
+                    var point=room.view.WorldToScreenPoint(edge);
+                    float x=point.x/scale,y=h-point.y/scale;
+                    if(x>0 && x<w && y>67 && y<h-51) RectFill(x-2,y-2,4,4,Ice);
+                }
+            }
             int remaining = 0;
             foreach (var enemy in room.Enemies)
             {
@@ -85,6 +103,8 @@ namespace Apollo.Combat
                 float width = enemy.Boss ? 138 : 54;
                 RectFill(x-width/2-2,y-2,width+4,9,ink);
                 RectFill(x-width/2,y,width * enemy.Life / enemy.MaxLife,5, enemy.Marked ? Ice : Rose);
+                if(enemy.Poise>0) RectFill(x-width/2,y-6,width*enemy.Poise,2,Purple);
+                if(enemy.Broken) Label(x-45,y-35,90,"破韧",Gold,16,TextAnchor.MiddleCenter);
                 if (enemy.WindingUp)
                 {
                     RectFill(x-width/2,y+8,width*enemy.Warning,3,Gold);
@@ -99,25 +119,35 @@ namespace Apollo.Combat
             }
 
             if (hall.Mode == 0) DrawMap(w,h);
+            if(!hall.Survey)
+                foreach(var e in room.Enemies)
+                    if(e.Life>0 && e.WindingUp)
+                        EdgeAlert(room.view.WorldToScreenPoint(e.transform.position),w,h,scale);
             RectFill(0,0,w,67,ink);
             RectFill(28,15,4,37,Gold);
             Label(45,6,195,"阿波罗   /   " + hero.Life + " HP", White,20);
             RectFill(46,41,190,7,Hex("332B44"));
             RectFill(46,41,1.9f * hero.Life,7,Gold);
-            RectFill(46,53,190 * hero.DashReady,3,Ice);
+            for(int i=0;i<2;i++)
+            {
+                float fill=i<hero.Charges ? 1 : i==hero.Charges ? hero.DashReady : 0;
+                RectFill(46+i*97,53,93,5,Hex("22324B"));
+                RectFill(46+i*97,53,93*fill,5,Ice);
+            }
             string state = hero.Phase switch
             {
                 AttackPhase.Charging=>"蓄力 "+Mathf.RoundToInt(hero.Charge*100)+"%",
                 AttackPhase.Windup=>"起手", AttackPhase.Active=>"出招",
                 AttackPhase.Recovery=>"收招 · 可闪避", _=>"就绪"
             };
-            string action = hero.Phase!=AttackPhase.Ready && hero.Action==Strike.Morph ? "变形斩" :
+            string action = hero.Phase!=AttackPhase.Ready && hero.Action==Strike.Dash ? "闪避击" :
+                hero.Phase!=AttackPhase.Ready && hero.Action==Strike.Morph ? "变形斩" :
                 hero.Stage>0 ? hero.Stage+" / 4" : "";
             Label(262,7,214,hero.Form.Name+"   "+action,Gold,21);
             Label(262,34,213,state+(hero.Equipped==Weapon.Lyre?"   音符 "+hero.Notes:""),muted,15);
             Label(0,9,w,"A P O L L O     /     " + modes[hall.Mode],White,21,TextAnchor.MiddleCenter);
             Label(0,36,w,"敌方剩余   " + remaining + (hall.Mode == 0 ? "    /    地图 " + hall.Map.seed : ""),muted,14,TextAnchor.MiddleCenter);
-            Label(w-429,9,396,"F1  遗迹      F2  首领      F3  神力",Gold,18,TextAnchor.MiddleRight);
+            Label(w-429,9,396,"F1 遗迹    F2 首领    F3 神力    F4 调参",Gold,18,TextAnchor.MiddleRight);
             Label(w-459,35,426,hall.Mode == 1 ? (hall.Returned ? "已归还 · 无回声" : "未归还 · 有回声") + "   B 切换" :
                 hall.Mode == 2 ? "指向水面   1 降疫   2 琴律   3 净化   T 断流" : "M  地图     N  换图     E  在中央庭南侧祭坛换装",muted,16,TextAnchor.MiddleRight);
 
@@ -126,7 +156,7 @@ namespace Apollo.Combat
                 string special=hero.Form.Model switch
                 {
                     0=>"引月 · 两倍范围拉拽",1=>"贯日 · 按住蓄力，松开贯穿",
-                    2=>"疾影 · 沿途穿斩",3=>"颂歌 · 滚轮切换目标",_=>"特殊攻击"
+                    2=>"疾影 · 沿途穿斩",3=>"颂歌 · 半径 12 · 滚轮切换",_=>"特殊攻击"
                 };
                 RectFill(14,h-98,284,34,ink);
                 Label(23,h-95,270,"右键   "+special,Gold,16);
@@ -140,8 +170,15 @@ namespace Apollo.Combat
                     RectFill(14,117,285*hero.BuffTime/15,3,Ice);
                 }
             }
+            if(!hall.Survey && hero.Phase==AttackPhase.Charging)
+            {
+                var hand=room.view.WorldToScreenPoint(hero.transform.position);
+                float left=hand.x/scale-55,top=h-hand.y/scale+19;
+                RectFill(left-2,top-2,114,10,ink);
+                RectFill(left,top,110*hero.Charge,6,hero.Charge>=1?Gold:Ice);
+            }
             RectFill(0,h-51,w,51,ink);
-            Label(0,h-41,w,"WASD  移动       鼠标  瞄准       左键  四段连击       Q  变形 / 接普攻变形斩       空格  闪避       Tab  换装       R  重试",
+            Label(0,h-41,w,"WASD  移动       鼠标  瞄准       左键  四段连击       Q  变形 / 接普攻变形斩       空格  闪避后接左键       Tab  换装       R  重试",
                   White,18,TextAnchor.MiddleCenter);
             if (hall.Waiting && !hall.Survey)
             {
@@ -155,6 +192,7 @@ namespace Apollo.Combat
                 Label(0,h/2-42,w,hall.Outcome,hero.Life > 0 ? Gold : Rose,32,TextAnchor.MiddleCenter);
                 Label(0,h/2+8,w,"按 R 重试     /     F1 – F3 选择试炼",White,18,TextAnchor.MiddleCenter);
             }
+            if(hall.TuningOpen) DrawPanel(w,h);
             GUI.matrix = prev;
         }
     }

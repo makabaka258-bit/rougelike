@@ -104,7 +104,7 @@ namespace Apollo.Combat
             if (tick > 0) return;
             tick = .5f;
             foreach (var e in enemies)
-                if (e.Life > 0 && At(e.transform.position)?.fog > 0) e.Damage(8, Vector3.zero);
+                if (e.Life > 0 && At(e.transform.position)?.fog > 0) e.Damage(8, Vector3.zero,false,false,Contact.Hazard);
         }
     }
 }

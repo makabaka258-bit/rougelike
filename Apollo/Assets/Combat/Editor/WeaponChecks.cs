@@ -66,11 +66,14 @@ public static class WeaponChecks
             }
             Start(Weapon.Crescent,false,new Vector3(-1,0,4),new Vector3(1,0,4),forward*5.9f,back*2);
             Frames(35,false,true);
-            Frames(18,false,false,true);
+            Check(room.Enemies[0].Life==64 && room.Enemies[1].Life==64,"hook waits for contact");
+            for(int i=0;i<30 && room.HitStop<=0;i++) Frames(1);
+            Check(room.HitStop>0 && room.Enemies[1].Staggered,"stagger and hit-stop");
+            Frames(32); // freeze enemy positions until the entire blade has passed
+            for(int i=0;i<25;i++) room.Advance(.01f);
             Check(room.Enemies[0].Life==32 && room.Enemies[1].Life==32,"hook two");
             Check(room.Enemies[0].transform.position.z<2 && room.Enemies[1].transform.position.z<2,"pull");
             Check(room.Enemies[2].Life==64 && room.Enemies[3].Life==64,"hook limit");
-            Check(room.HitStop>0 && room.Enemies[1].Staggered,"stagger and hit-stop");
             Start(Weapon.Crescent,true,forward*2,forward*4,forward*6);
             Frames(2,false,true);
             Release();
@@ -130,12 +133,11 @@ public static class WeaponChecks
             Check(room.Enemies[0].WindingUp && room.Enemies[0].Warning>0,"telegraph");
             room.Enemies[0].Damage(30,zero);
             Check(!room.Enemies[0].WindingUp && room.Enemies[0].Staggered,"interrupt telegraph");
-            Start(Weapon.Crescent,false,forward*5);
+            Start(Weapon.Crescent,false,forward*2);
             room.Simulate(.02f,new CombatInput{attack=true,aim=forward});
-            for(int i=0;i<8;i++) room.Simulate(.025f,new CombatInput{aim=forward});
-            room.Impact(zero,30);
-            room.Simulate(.03f,new CombatInput{aim=forward,morph=true});
-            Check(h.Phase==AttackPhase.Active && room.CameraKick.sqrMagnitude>0,"hit stop and camera shake");
+            for(int i=0;i<32 && room.HitStop<=0;i++) room.Simulate(.01f,new CombatInput{aim=forward});
+            Check(room.HitStop>0 && h.Phase==AttackPhase.Active && room.CameraKick.sqrMagnitude>0,"hit stop and camera shake");
+            room.Simulate(.01f,new CombatInput{aim=forward,morph=true});
             for(int i=0;i<11;i++) room.Simulate(.02f,new CombatInput{aim=forward});
             Check(h.Transformed && h.Action==Strike.Morph,"buffered transform");
             Start(Weapon.Crescent,true,new Vector3(6,0,5));

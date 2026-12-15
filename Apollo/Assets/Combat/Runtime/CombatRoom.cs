@@ -23,23 +23,12 @@ namespace Apollo.Combat
         public TrainingMap Navigation { get; set; }
         public bool Paused { get; set; }
         public bool Waiting { get; set; }
+        public bool WaitForRelease { get; set; }
         readonly List<CombatEnemy> enemies = new();
         Transform actors;
         public ICombatInput InputSource { get; set; } = new MouseCombatInput();
         public event Action SwapRequested;
-        public float HitStop { get; private set; }
-        float shake;
-        public Vector3 CameraKick => Paused ? Vector3.zero :
-            new Vector3(Mathf.Sin(Time.time*153),Mathf.Cos(Time.time*127),0)*shake;
-        public void Impact(Vector3 point,int damage,bool incoming=false)
-        {
-            bool heavy = incoming || damage>=28;
-            HitStop=Mathf.Max(HitStop,heavy?.065f:.03f);
-            shake=Mathf.Max(shake,heavy?.16f:.07f);
-            for(int i=0;i<6;i++)
-                Flash(point+Vector3.up*.82f+Turn(Vector3.forward,60*i)*.52f,
-                    Vector3.one*(heavy?.17f:.105f),incoming?Rose:White,.12f);
-        }
+        public float HitStop => Player ? Player.StopRemaining : 0;
         readonly float[] cooldown = new float[3];
 
         public void Begin(RoomRequest request)
@@ -60,7 +49,9 @@ namespace Apollo.Combat
             Finished = Paused = Waiting = false;
             enemies.Clear();
             shots.Clear();
-            HitStop=shake=0;
+            shakeTime=attackSpacing=0;
+            if(!Sound) Sound=gameObject.AddComponent<CombatSound>();
+            Sound.Setup(view,Tuning);
             Array.Clear(cooldown, 0, 3);
             actors = Group(transform, "Encounter", Vector3.zero);
             Player = Instantiate(playerPrefab, request.spawn, Quaternion.identity, actors);
@@ -90,27 +81,30 @@ namespace Apollo.Combat
         void Update()
         {
             if (!Player || Finished || Paused) return;
-            Simulate(Time.deltaTime,InputSource.Read(view,Player.transform.position));
+            var frame=InputSource.Read(view,Player.transform.position);
+            // Undo only the screen shake when projecting mouse aim onto the ground.
+            if(InputSource is MouseCombatInput && Mathf.Abs(view.transform.forward.y)>.001f)
+                frame.aim-=Flat(AppliedKick-view.transform.forward*(AppliedKick.y/view.transform.forward.y));
+            Simulate(Time.deltaTime,frame);
         }
 
         public void Simulate(float elapsed,CombatInput input)
         {
             if (!Player || Finished || Paused) return;
+            if(WaitForRelease)
+            {
+                WaitForRelease=input.attack || input.attackDown;
+                input.attack=input.attackDown=false;
+            }
             if(Waiting)
             {
                 if(input.swap) { SwapRequested?.Invoke(); input.swap=false; }
-                if(!input.attack && !input.specialDown && !input.special && !input.dodge &&
+                if(!input.attack && !input.attackDown && !input.specialDown && !input.special && !input.dodge &&
                    input.move.sqrMagnitude<.01f && input.power==0 && !input.morph && !input.interact) return;
                 Waiting=false;
             }
             Player.TickBuff(elapsed);
-            shake=Mathf.MoveTowards(shake,0,elapsed*.92f);
-            if (HitStop > 0)
-            {
-                Player.Buffer(input);
-                HitStop=Mathf.Max(0,HitStop-elapsed);
-                return;
-            }
+            shakeTime=Mathf.Max(0,shakeTime-elapsed);
             float dt=Mathf.Min(elapsed,.05f);
             if(input.swap && Player.Phase==AttackPhase.Ready) SwapRequested?.Invoke();
             Player.Tick(dt,input);
@@ -126,6 +120,7 @@ namespace Apollo.Combat
         public void Advance(float dt)
         {
             if (Finished) return;
+            attackSpacing-=dt;
             Navigation?.RouteTo(Player.transform.position);
             TickWater(dt);
             foreach (var e in enemies) e.Tick(dt);
@@ -144,31 +139,6 @@ namespace Apollo.Combat
         public bool Blocked(Vector3 origin, Vector3 delta) =>
             Physics.Raycast(origin + Vector3.up * .8f, delta.normalized, delta.magnitude, Walls, QueryTriggerInteraction.Ignore);
 
-        public int Sweep(Vector3 aim, float reach, int damage, bool mark, float push, float arc=144, bool pull=false)
-        {
-            int hits = 0;
-            var p = Player.transform.position;
-            float cosine=Mathf.Cos(arc*.5f*Mathf.Deg2Rad);
-            int count=Mathf.CeilToInt(arc/8);
-            for(int i=0;i<=count;i++)
-            {
-                var dir=Turn(aim,arc*((float)i/count-.5f));
-                if(!Blocked(p,dir*reach))
-                    Flash(p+dir*reach+Vector3.up*.33f,new Vector3(.19f,.085f,.19f),pull?Purple:mark?Gold:Ice,.13f);
-            }
-            foreach (var e in enemies)
-            {
-                var v = Flat(e.transform.position - p);
-                if (e.Life == 0 || v.magnitude > reach || Vector3.Dot(v.normalized, aim) < cosine || Blocked(p, v)) continue;
-                e.Damage(damage, v.normalized * push, mark);
-                if(pull && e.Life>0)
-                    e.PullTo(p+aim*(e.Boss?1.35f:1.08f)+Vector3.Cross(Vector3.up,aim)*
-                        Mathf.Clamp(Vector3.Dot(v,Vector3.Cross(Vector3.up,aim))*.25f,-1,1));
-                hits++;
-            }
-            return hits;
-        }
-
         public void Pulse(float reach, int damage)
         {
             var p = Player.transform.position;
@@ -176,7 +146,7 @@ namespace Apollo.Combat
             foreach (var e in enemies)
             {
                 var v = Flat(e.transform.position - p);
-                if (v.magnitude <= reach && !Blocked(p, v)) e.Damage(damage, v.normalized * 1.25f);
+                if (v.magnitude <= reach && !Blocked(p, v)) e.Damage(damage, v.normalized * 1.25f,false,false,Contact.Finisher);
             }
         }
 
@@ -286,7 +256,7 @@ namespace Apollo.Combat
                         if(s.homing && e!=s.target) continue;
                         if(s.pierced!=null)
                         {
-                            if(s.pierced.Add(e)) e.Damage(s.damage,dir*.82f,false,true);
+                            if(s.pierced.Add(e)) e.Damage(s.damage,dir*.82f,false,true,Contact.Piercer);
                             continue;
                         }
                         float d = (e.transform.position - start).sqrMagnitude;
@@ -294,7 +264,7 @@ namespace Apollo.Combat
                     }
                     if (first)
                     {
-                        first.Damage(s.damage, dir * .22f, false, !s.homing);
+                        first.Damage(s.damage, dir * .22f, false, !s.homing,s.homing?Contact.Music:Contact.Arrow);
                         spent = true;
                     }
                 }

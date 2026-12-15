@@ -6,7 +6,7 @@ namespace Apollo.Combat
 {
     // Test fixture only. B's rooms use CombatRoom directly, without training keys.
     [RequireComponent(typeof(CombatRoom))]
-    public sealed class TrainingHall : MonoBehaviour
+    public sealed partial class TrainingHall : MonoBehaviour
     {
         public CombatRoom Room { get; private set; }
         public int Mode { get; private set; }
@@ -44,6 +44,7 @@ namespace Apollo.Combat
             bool valid = Map.Walkable == Map.Connected && Room.Enemies.Count == 15 &&
                 Room.Player.forms.Length >= 4 && Room.Player.TransformWeapon();
             var hero=Room.Player;
+            valid &= hero.Charges==2 && Room.Sound!=null;
             hero.Tick(.02f,new CombatInput{aim=Vector3.forward,specialDown=true,special=true});
             valid &= hero.Phase==AttackPhase.Charging;
             hero.Tick(.1f,new CombatInput{aim=Vector3.forward,specialUp=true});
@@ -58,6 +59,12 @@ namespace Apollo.Combat
             StartPractice(2);
             yield return null;
             valid &= Room.Cast(0, Vector3.zero) && Room.Cast(1, Vector3.zero) && Room.FogCount == 7;
+            Room.Simulate(.02f,new CombatInput{move=Vector3.forward,dodge=true});
+            valid &= Room.Player.Charges==1 && Room.Player.Dashing;
+            ToggleTuning();
+            valid &= Room.Paused;
+            ToggleTuning();
+            valid &= !Room.Paused;
             Debug.Log(valid ? "PASS Apollo Player" : "FAIL Apollo Player");
             Application.Quit(valid ? 0 : 1);
         }
@@ -96,7 +103,8 @@ namespace Apollo.Combat
                 for (int i = 0; i < 7; i++) request.pools[i] = Vector3.right * (i - 3) * 2;
             }
             Room.Begin(request);
-            lastKick=Vector3.zero;
+            Room.AppliedKick=lastKick=Vector3.zero;
+            lead=Vector3.zero;
             Room.view.transform.position = cameraOffset + (mode == 0 ? request.spawn : Vector3.zero);
             Room.Waiting = true;
             Outcome = "";
@@ -119,7 +127,7 @@ namespace Apollo.Combat
             Room.Player.Equip(weapon);
         }
 
-        Vector3 lastKick;
+        Vector3 lastKick,lead;
         void LateUpdate()
         {
             var cam = Room.view;
@@ -127,11 +135,14 @@ namespace Apollo.Combat
             cam.transform.position-=lastKick;
             if (Mode == 0)
             {
-                Vector3 target = cameraOffset + Room.Player.transform.position;
+                var desired=Room.Player.Movement*.74f+Room.Player.Aim*.43f;
+                if(Room.Waiting) desired=Vector3.zero;
+                if(!Room.Paused) lead=Vector3.Lerp(lead,desired,1-Mathf.Exp(-6*Time.deltaTime));
+                Vector3 target = cameraOffset + Room.Player.transform.position + lead;
                 cam.transform.position = Vector3.Lerp(cam.transform.position, target, 1 - Mathf.Exp(-10 * Time.deltaTime));
             }
             else cam.transform.position=cameraOffset;
-            lastKick=Room.Finished ? Vector3.zero : Room.CameraKick;
+            Room.AppliedKick=lastKick=Room.Finished ? Vector3.zero : Room.CameraKick;
             cam.transform.position+=lastKick;
         }
 
@@ -142,6 +153,8 @@ namespace Apollo.Combat
         }
         void Update()
         {
+            if(Input.GetKeyDown(KeyCode.F4)) ToggleTuning();
+            if(TuningOpen) return;
             if (Mode == 0 && Input.GetKeyDown(KeyCode.N))
             {
                 Map.Dispose();

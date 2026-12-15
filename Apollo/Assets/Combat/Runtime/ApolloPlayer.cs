@@ -16,7 +16,23 @@ namespace Apollo.Combat
         public int Notes { get; private set; }
         public int Stage { get; private set; }
         public float Charge => Mathf.Clamp01(charge / 1.6f);
-        public float DashReady => Mathf.Clamp01(1 - dashCooldown / .68f);
+        public int Charges { get; private set; } = 2;
+        public float DashReady => Mathf.Clamp01(1 - dashCooldown / Room.Tuning.recharge);
+        public bool Dashing => dashTime > 0;
+        public float StopRemaining { get; private set; }
+        public MeleeSweep Sweep { get; }=new();
+        public Vector3 Movement => movement;
+        const float DashDuration=.145f;
+        bool hitConfirmed, wasHeld, stopped, phasing;
+        float dashLink, assistStep;
+        Vector3 movement, bufferedDirection;
+        public void ConfirmHit() => hitConfirmed=true;
+        public void FreezeStrike(float duration)
+        {
+            if(stopped || duration<=0) return;
+            stopped=true;
+            StopRemaining=duration;
+        }
         public bool Invulnerable => immunity > 0;
         public Vector3 Aim { get; private set; } = Vector3.forward;
         public CombatRoom Room { get; private set; }
@@ -25,7 +41,7 @@ namespace Apollo.Combat
         public Blessing Buff { get; private set; }
         public float BuffTime { get; private set; }
         public float BuffCooldown { get; private set; }
-        public float AttackSpeed => Buff==Blessing.Tempo ? 1.2f : 1;
+        public float AttackSpeed => Room.Tuning.attackRate*(Buff==Blessing.Tempo ? 1.2f : 1);
         public CombatEnemy Target => selector.Selected;
         public Transform body;
         public Transform[] forms;
@@ -86,6 +102,10 @@ namespace Apollo.Combat
         void ResetAction()
         {
             EndRush();
+            Sweep.Clear();
+            StopRemaining=0;
+            hitConfirmed=false;
+            dashLink=0;
             Phase=AttackPhase.Ready;
             buffer=pendingMorph=pendingSpecial=pendingDodge=charge=chain=0;
             Stage=0;
@@ -94,12 +114,13 @@ namespace Apollo.Combat
         public bool TransformWeapon()
         {
             if (switchLock>0 || dashTime>0 || stagger>0 ||
-                Phase==AttackPhase.Windup || Phase==AttackPhase.Active ||
+                Phase==AttackPhase.Windup || (Phase==AttackPhase.Active && !(hitConfirmed && Action==Strike.Normal)) ||
                 (Phase==AttackPhase.Recovery && Action!=Strike.Normal)) return false;
             bool slash = Stage>0 && chain>0;
             ResetAction();
             switchLock=.28f;
             Transformed=!Transformed;
+            Room.Sound.Play(Cue.Morph);
             ShowForm();
             Room.Ring(transform.position,.86f,Gold);
             if (slash) Begin(Strike.Morph);
@@ -114,33 +135,45 @@ namespace Apollo.Combat
             stagger=.14f;
             push=Flat(direction).normalized*.52f;
             ResetAction();
-            Room.Impact(transform.position,damage,true);
+            stopped=false;
+            Room.Impact(transform.position,damage,true,Contact.Player,direction);
             Room.Ring(transform.position,.72f,Rose);
         }
 
-        void Begin(Strike type)
+        void Begin(Strike type,bool stick=false)
         {
             Action=type;
             Stage=type==Strike.Normal ? (chain>0 ? Stage%4+1 : 1) : 0;
             chain=buffer=0;
-            motion=Form.MotionFor(type,Stage);
+            var raw=Form.MotionFor(type,Stage);
+            motion=new Motion(raw.windup*Room.Tuning.startup,raw.active,raw.recovery*Room.Tuning.recovery,raw.arc,raw.step);
+            StopRemaining=assistStep=0;
+            hitConfirmed=stopped=false;
+            Sweep.Clear();
+            if(type==Strike.Normal || type==Strike.Dash)
+                Aim=Room.Assist(transform.position,Aim,Form.AssistRange,motion.step,
+                    stick?Room.Tuning.stickAssist:Room.Tuning.aimAssist,out assistStep);
             Phase=AttackPhase.Windup;
             timer=motion.windup;
         }
 
+        void PhaseEnemies(bool value)
+        {
+            if(value==phasing) return;
+            phasing=value;
+            foreach(var enemy in Room.Enemies)
+                if(enemy.Life>0) Physics.IgnoreCollision(motor,enemy.GetComponent<CharacterController>(),value);
+        }
         public void StartRush()
         {
             rushing=true;
             rushed.Clear();
-            foreach(var enemy in Room.Enemies)
-                if(enemy.Life>0) Physics.IgnoreCollision(motor,enemy.GetComponent<CharacterController>(),true);
+            PhaseEnemies(true);
         }
         void EndRush()
         {
-            if(!rushing) return;
-            foreach(var enemy in Room.Enemies)
-                if(enemy.Life>0) Physics.IgnoreCollision(motor,enemy.GetComponent<CharacterController>(),false);
             rushing=false;
+            if(!Dashing) PhaseEnemies(false);
         }
         void RushStep(float dt)
         {
@@ -155,79 +188,145 @@ namespace Apollo.Combat
                 float t=Mathf.Clamp01(Vector3.Dot(v,path)/Mathf.Max(.0001f,path.sqrMagnitude));
                 if ((v-path*t).sqrMagnitude>1.05f || Room.Blocked(start,v)) continue;
                 rushed.Add(e);
-                e.Damage(ScaleDamage(38),Turn(Aim,90)*.45f);
+                ConfirmHit();
+                e.Damage(ScaleDamage(38),Turn(Aim,90)*.45f,false,false,Contact.Blade);
                 AddNote();
             }
             Room.Flash(start+Vector3.up*.6f,new Vector3(.76f,.12f,.75f),Ice,.1f);
         }
 
-        // Record transient input while hit-stop is holding simulation.
-        public void Buffer(CombatInput input)
+        void Record(CombatInput input)
         {
             if(input.morph) pendingMorph=.29f;
-            if(input.dodge) pendingDodge=.15f;
+            if(input.dodge)
+            {
+                pendingDodge=.16f;
+                bufferedDirection=input.move.sqrMagnitude>.01f ? input.move.normalized :
+                    input.aim.sqrMagnitude>.001f ? input.aim.normalized : Aim;
+            }
             if(input.specialDown) pendingSpecial=.2f;
-            if(input.attack) buffer=.13f;
+            // Only a fresh press is queued. Sustained input is checked at the moment of execution.
+            if(input.attackDown || (input.attack && !wasHeld)) buffer=.17f;
+            wasHeld=input.attack;
         }
+
+        bool CanDodge => Phase switch
+        {
+            AttackPhase.Windup => timer >= motion.windup*.56f,
+            AttackPhase.Active => hitConfirmed,
+            _ => true
+        };
+        void StartDodge()
+        {
+            ResetAction();
+            if(Charges==2) dashCooldown=Room.Tuning.recharge;
+            Charges--;
+            movement=Vector3.zero;
+            dashDirection=bufferedDirection;
+            dashTime=DashDuration;
+            immunity=Mathf.Max(immunity,Room.Tuning.immunity);
+            PhaseEnemies(true);
+            Room.Sound.Play(Cue.Dodge);
+            trail=0;
+        }
+
+        void Move(Vector3 input,float dt)
+        {
+            if(rushing) return;
+            input=Vector3.ClampMagnitude(input,1);
+            if(Vector3.Dot(input,movement)<0) movement=input;
+            else movement=Vector3.MoveTowards(movement,input,dt*(input.sqrMagnitude>0?28:38));
+            float factor=Phase==AttackPhase.Ready ? 1 : Phase==AttackPhase.Charging ? .68f : Form.MoveFactor;
+            Vector3 offset=movement*(speed*Room.Tuning.movement*dt*factor);
+            if(offset.sqrMagnitude<.0000001f) return;
+            // Project movement onto the wall tangent; CharacterController remains the final collision authority.
+            if(Physics.SphereCast(transform.position+Vector3.up*.8f,motor.radius-.025f,offset.normalized,
+                    out var wall,offset.magnitude+.028f,CombatRoom.Walls,QueryTriggerInteraction.Ignore) &&
+                    wall.distance<.05f && Mathf.Abs(wall.normal.y)<.1f)
+            {
+                Vector3 tangent=Flat(Vector3.ProjectOnPlane(offset,wall.normal));
+                if(tangent.sqrMagnitude>offset.sqrMagnitude*.04f) offset=tangent.normalized*offset.magnitude;
+            }
+            motor.Move(offset);
+        }
+
         public void Tick(float dt, CombatInput input)
         {
-            Buffer(input);
-            dashCooldown-=dt; immunity-=dt; switchLock-=dt;
+            Record(input);
+            if(Charges<2 && (dashCooldown-=dt)<=0)
+            {
+                Charges++;
+                dashCooldown=Charges==2 ? 0 : Room.Tuning.recharge+dashCooldown;
+            }
+            immunity-=dt; switchLock-=dt; dashLink-=dt;
             if(Phase==AttackPhase.Ready && (chain-=dt)<=0) Stage=0;
             if(Form.Tracking) selector.Update(Room,transform.position,input.aim,input.cycle);
-            if(Phase!=AttackPhase.Windup && Phase!=AttackPhase.Active && input.aim.sqrMagnitude>.001f)
-                Aim=Flat(input.aim).normalized;
+            if(input.aim.sqrMagnitude>.001f)
+            {
+                var desired=Flat(input.aim).normalized;
+                if(Phase==AttackPhase.Windup && timer>motion.windup*.25f)
+                    Aim=Vector3.RotateTowards(Aim,desired,dt*6.3f,0);
+                else if(Phase!=AttackPhase.Windup && Phase!=AttackPhase.Active) Aim=desired;
+            }
             if(stagger>0)
             {
                 motor.Move(push*Mathf.Min(1,dt/stagger));
                 push*=Mathf.Max(0,1-dt/stagger);
                 stagger-=dt;
+                StopRemaining=0;
             }
             else
             {
-                if(pendingDodge>0 && dashCooldown<=0 && Phase!=AttackPhase.Windup && Phase!=AttackPhase.Active)
+                if(!Dashing && pendingDodge>0 && Charges>0 && CanDodge) StartDodge();
+                if(Dashing)
                 {
-                    ResetAction();
-                    dashDirection=input.move.sqrMagnitude>.01f ? input.move.normalized : Aim;
-                    dashTime=.155f; dashCooldown=.68f; immunity=Mathf.Max(immunity,.225f); trail=0;
-                }
-                if(dashTime>0)
-                {
-                    motor.Move(dashDirection*(21*Mathf.Min(dt,dashTime)));
+                    motor.Move(dashDirection*(Room.Tuning.dashLength*Mathf.Min(dt,dashTime)/DashDuration));
                     dashTime-=dt;
                     if((trail-=dt)<=0)
                     {
                         Room.Flash(transform.position+Vector3.up*.35f,Vector3.one*.53f,Ice,.13f);
                         trail=.03f;
                     }
+                    if(!Dashing) { PhaseEnemies(false); dashLink=.16f; }
                 }
                 else
                 {
-                    float factor=Phase==AttackPhase.Ready ? 1 : Phase==AttackPhase.Charging ? .62f : .48f;
-                    if(!rushing) motor.Move(Vector3.ClampMagnitude(input.move,1)*(speed*dt*factor));
+                    Move(input.move,dt);
                     if(pendingMorph>0) TransformWeapon();
                     if(Phase==AttackPhase.Ready)
                     {
                         if(pendingSpecial>0 && !(Form is Lyre && BuffCooldown>0))
                         {
-                            pendingSpecial=chain=0;
+                            pendingSpecial=chain=dashLink=0;
                             Stage=0;
-                            if(Form.Chargeable) Phase=AttackPhase.Charging;
+                            if(Form.Chargeable)
+                            {
+                                Phase=AttackPhase.Charging;
+                                Room.Sound.Play(Cue.Draw);
+                            }
                             else Begin(Strike.Special);
                         }
-                        else if(buffer>0 && (!Form.Tracking || Target)) Begin(Strike.Normal);
+                        else if((input.attack || buffer>0) && (!Form.Tracking || Target))
+                        {
+                            Begin(dashLink>0 ? Strike.Dash : Strike.Normal,input.stick);
+                            dashLink=0;
+                        }
                     }
                     if(Phase==AttackPhase.Charging)
                     {
+                        bool full=Charge>=1;
                         charge+=dt;
+                        if(!full && Charge>=1) Room.Sound.Play(Cue.Full);
                         if(input.specialUp || !input.special) Begin(Strike.Special);
                     }
-                    AdvanceMotion(dt*AttackSpeed);
+                    float held=Mathf.Min(StopRemaining,dt);
+                    StopRemaining-=held;
+                    AdvanceMotion((dt-held)*AttackSpeed);
                 }
             }
             pendingDodge-=dt; pendingMorph-=dt; pendingSpecial-=dt; buffer-=dt;
             Room.Constrain(transform,motor.radius);
-            Animate(input.move);
+            Animate(movement);
         }
 
         void AdvanceMotion(float remaining)
@@ -235,17 +334,22 @@ namespace Apollo.Combat
             while(remaining>0 && Phase!=AttackPhase.Ready && Phase!=AttackPhase.Charging)
             {
                 float used=Mathf.Min(timer,remaining);
-                if(Phase==AttackPhase.Active && rushing) RushStep(used);
-                if(Phase==AttackPhase.Windup && motion.step!=0) motor.Move(Aim*(motion.step*used/motion.windup));
+                if(Phase==AttackPhase.Active)
+                {
+                    if(rushing) RushStep(used);
+                    else Sweep.Advance(this,1-timer/motion.active,1-(timer-used)/motion.active);
+                }
+                if(Phase==AttackPhase.Windup && motion.step+assistStep!=0) motor.Move(Aim*((motion.step+assistStep)*used/motion.windup));
                 timer-=used; remaining-=used;
                 if(timer>.00001f) break;
                 if(Phase==AttackPhase.Windup)
                 {
                     Phase=AttackPhase.Active;
                     timer=motion.active;
+                    Room.Sound.Play(Form.Model switch {0=>Cue.Reap,1=>Cue.Shot,2=>Cue.Cut,_=>Cue.Note});
                     Form.Impact(this,Action,Stage);
                     charge=0;
-                    if(Action==Strike.Normal) chain=.56f;
+                    if(Action==Strike.Normal) chain=Room.Tuning.comboWindow;
                 }
                 else if(Phase==AttackPhase.Active)
                 {

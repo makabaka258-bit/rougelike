@@ -28,6 +28,11 @@ namespace Apollo.Combat
         }
         int step;
         bool wave, alerted;
+        float stop,poise,guard,poiseDelay,lift;
+        Transform shell;
+        public float Poise => poise/(Boss?110f:38f);
+        public bool Broken => lift>0;
+        public float LocalStop => stop;
 
         public void Initialize(CombatRoom owner, EnemyKind kind, bool returned)
         {
@@ -45,6 +50,7 @@ namespace Apollo.Combat
             transform.rotation = Quaternion.Euler(0,180,0);
             color = Boss ? Hex("2685B6") : Kind == EnemyKind.Oracle ? Hex("A34EA7") : Hex("B32D54");
             var root = Group(transform, "Shell", Vector3.zero);
+            shell=root;
             root.localScale = Vector3.one * k;
             Box(root, room.stone, Hex("101326"), Vector3.up * .04f, new Vector3(1,.05f,1), 45);
             core = Box(root, room.stone, color, Vector3.up * .65f, new Vector3(.87f,1.15f,.83f));
@@ -59,7 +65,7 @@ namespace Apollo.Combat
             symbol.gameObject.SetActive(false);
         }
 
-        public void Damage(int damage, Vector3 push, bool applyMark = false, bool arrow = false)
+        public void Damage(int damage, Vector3 push, bool applyMark = false, bool arrow = false, Contact contact=Contact.Light)
         {
             if (Life <= 0) return;
             alerted = true;
@@ -75,14 +81,29 @@ namespace Apollo.Combat
             flash = .1f;
             if (damage > 0)
             {
-                room.Impact(transform.position, damage);
-                if (!Boss)
+                stop=Mathf.Max(stop,room.Impact(transform.position,damage,false,contact,push,Life==0));
+                if(contact!=Contact.Hazard && guard<=0)
                 {
-                    stagger = damage >= 26 ? .22f : .095f;
-                    if (WindingUp && damage >= 26)
+                    poise+=damage;
+                    poiseDelay=.82f;
+                    bool broken=Poise>=1;
+                    bool interrupt=broken || (!Boss && damage>=26);
+                    if(broken)
                     {
-                        windup = 0;
-                        recovery = .35f;
+                        poise=0;
+                        guard=Boss?1.5f:.65f;
+                        lift=.28f;
+                        room.Ring(transform.position,Boss?1.4f:.76f,Gold);
+                    }
+                    if(!Boss || broken)
+                    {
+                        stagger=broken?.28f:interrupt?.19f:.065f;
+                        if(!broken && !interrupt) guard=.16f;
+                    }
+                    if(WindingUp && interrupt)
+                    {
+                        windup=0;
+                        recovery=.35f;
                         ClearWarning();
                     }
                 }
@@ -98,10 +119,21 @@ namespace Apollo.Combat
         public void Tick(float dt)
         {
             if (Life == 0) return;
+            float frozen=Mathf.Min(stop,dt);
+            stop-=frozen;
+            dt-=frozen;
+            guard-=dt;
+            if((poiseDelay-=dt)<0) poise=Mathf.Max(0,poise-dt*42);
+            lift=Mathf.Max(0,lift-dt);
+            shell.localPosition=Vector3.up*Mathf.Sin(Mathf.PI*lift/.28f)*(Boss?.12f:.46f);
+            Vector3 tilt=transform.InverseTransformDirection(Flat(shove).normalized);
+            float kick=Mathf.Clamp01(flash*10)*17;
+            shell.localRotation=Quaternion.Euler(tilt.z*kick,0,-tilt.x*kick);
             flash -= dt;
             mark -= dt;
             symbol.gameObject.SetActive(Marked);
             Paint(core, flash > 0 ? White : WindingUp ? Rose : color);
+            if(dt<=0) return;
             Vector3 delta = Flat(room.Player.transform.position - transform.position);
             float dist = delta.magnitude;
             if (room.Navigation != null && !alerted && dist > 10.5f) return;
@@ -159,15 +191,25 @@ namespace Apollo.Combat
                         direction, out _, .78f, CombatRoom.Walls))
                     direction = room.Navigation != null ? room.Navigation.Guide(transform.position, direction)
                         : Turn(direction, 80);
+                Vector3 separation=Vector3.zero;
+                foreach(var other in room.Enemies)
+                {
+                    if(other==this || other.Life<=0) continue;
+                    var apart=Flat(transform.position-other.transform.position);
+                    float gap=apart.magnitude;
+                    if(gap>0 && gap<1.48f) separation+=apart/gap*(1.48f-gap);
+                }
+                direction=(direction+Vector3.ClampMagnitude(separation,.65f)).normalized;
                 motor.Move(direction * (dt * (Boss ? 3.25f : 2.3f)));
                 room.Constrain(transform, motor.radius);
             }
-            else if (recovery <= 0)
+            else if (recovery <= 0 && room.CanStartAttack(this))
             {
                 aim = direction;
                 wave = Boss && ranged;
                 step++;
                 windup = Boss ? .83f : .48f;
+                room.Sound.Play(Cue.Warn);
                 Telegraph(ranged);
             }
         }
