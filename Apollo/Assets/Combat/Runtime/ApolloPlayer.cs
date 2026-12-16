@@ -162,7 +162,8 @@ namespace Apollo.Combat
             if(value==phasing) return;
             phasing=value;
             foreach(var enemy in Room.Enemies)
-                if(enemy.Life>0) Physics.IgnoreCollision(motor,enemy.GetComponent<CharacterController>(),value);
+                if(enemy.Targetable && enemy.Kind!=EnemyKind.Coral && enemy.Kind!=EnemyKind.Bubble)
+                    Physics.IgnoreCollision(motor,enemy.GetComponent<CharacterController>(),value);
         }
         public void StartRush()
         {
@@ -183,7 +184,7 @@ namespace Apollo.Combat
             Vector3 path=Flat(transform.position-start);
             foreach(var e in Room.Enemies)
             {
-                if(e.Life<=0 || rushed.Contains(e)) continue;
+                if(!e.Targetable || rushed.Contains(e)) continue;
                 var v=Flat(e.transform.position-start);
                 float t=Mathf.Clamp01(Vector3.Dot(v,path)/Mathf.Max(.0001f,path.sqrMagnitude));
                 if ((v-path*t).sqrMagnitude>1.05f || Room.Blocked(start,v)) continue;
@@ -238,6 +239,7 @@ namespace Apollo.Combat
             if(Vector3.Dot(input,movement)<0) movement=input;
             else movement=Vector3.MoveTowards(movement,input,dt*(input.sqrMagnitude>0?28:38));
             float factor=Phase==AttackPhase.Ready ? 1 : Phase==AttackPhase.Charging ? .68f : Form.MoveFactor;
+            if(Room.Duel?.Slowed==true) factor*=.7f;
             Vector3 offset=movement*(speed*Room.Tuning.movement*dt*factor);
             if(offset.sqrMagnitude<.0000001f) return;
             // Project movement onto the wall tangent; CharacterController remains the final collision authority.

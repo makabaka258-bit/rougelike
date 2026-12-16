@@ -42,8 +42,8 @@ namespace Apollo.Combat
                 throw new ArgumentException("Invalid room, spawn or encounter ID");
             CheckPowers(request.powers);
             if (Array.FindAll(request.enemies, e => e.kind == EnemyKind.TideKeeper).Length > 1 ||
-                Array.Exists(request.enemies, e => e.kind == EnemyKind.Tentacle))
-                throw new ArgumentException("Only one Poseidon per room. Tentacles are summoned in combat.");
+                Array.Exists(request.enemies, e => e.kind is EnemyKind.Tentacle or EnemyKind.Coral or EnemyKind.Bubble))
+                throw new ArgumentException("Only one Poseidon per room. Sea creatures and obstacles are summoned in combat.");
             if (actors)
             {
                 actors.gameObject.SetActive(false);
@@ -227,7 +227,7 @@ namespace Apollo.Combat
                 var s = shots[i];
                 if(s.homing)
                 {
-                    if(!s.target || s.target.Life<=0)
+                    if(!s.target || !s.target.Targetable)
                     {
                         Destroy(s.art.gameObject);
                         shots.RemoveAt(i);
@@ -273,7 +273,7 @@ namespace Apollo.Combat
                     float closest = float.MaxValue;
                     foreach (var e in enemies)
                     {
-                        if (e.Life <= 0 || !Touches(e.transform.position, e.Boss ? .7f : .48f)) continue;
+                        if (!e.Targetable || !Touches(e.transform.position, e.Boss ? .7f : .48f)) continue;
                         if(s.homing && e!=s.target) continue;
                         if(s.pierced!=null)
                         {

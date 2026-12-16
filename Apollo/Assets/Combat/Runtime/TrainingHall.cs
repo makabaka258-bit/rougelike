@@ -58,16 +58,28 @@ namespace Apollo.Combat
             Room.Player.Tick(.2f,new CombatInput{aim=Vector3.forward,specialDown=true});
             valid &= Room.Player.BuffCooldown==20 && Room.Player.Target==Room.Enemies[0];
             Room.Waiting=false;
-            for (int i=0;i<100;i++) Room.Advance(.025f);
+            Room.Duel.SetOpeningWave(30,4);
+            for (int i=0;i<130;i++) Room.Advance(.025f);
             valid &= Room.Duel.Boss.Echoes==1 && Room.Player.Life<100;
+            Room.Duel.Boss.Damage(1200,Vector3.zero,contact:Contact.Hazard);
+            // Crossing half health must finish the wall, insert a non-arena move and then flood.
+            bool spacer=false;
+            for(int i=0;i<480 && Room.Duel.CurrentMove!=PoseidonDuel.Move.Atlantis;i++)
+            {
+                Room.Advance(.025f);
+                if(Room.Duel.CurrentMove!=PoseidonDuel.Move.Wall &&
+                   Room.Duel.CurrentMove!=PoseidonDuel.Move.Atlantis) spacer=true;
+            }
+            valid &= spacer && Room.Duel.CurrentMove==PoseidonDuel.Move.Atlantis;
             Room.Duel.Boss.Damage(5000,Vector3.zero);
             Room.ResolveIfDone();
             valid &= Room.Finished && Returned;
             StartPractice(1);
             Room.Waiting=false;
+            Room.Duel.SetOpeningWave(-30,4);
             Room.Advance(.025f);
             valid &= !Room.Duel.Boss.HasEcho && Room.Cast(0,Vector3.zero);
-            for(int i=0;i<55;i++) Room.Advance(.025f);
+            for(int i=0;i<95;i++) Room.Advance(.025f);
             valid &= Room.Duel.Boss.Life<Room.Duel.Boss.MaxLife && Room.Player.Life==100;
             StartPractice(2);
             yield return null;

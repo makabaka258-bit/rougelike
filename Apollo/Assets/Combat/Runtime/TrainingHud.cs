@@ -96,7 +96,7 @@ namespace Apollo.Combat
             int remaining = 0;
             foreach (var enemy in room.Enemies)
             {
-                if (enemy.Life <= 0) continue;
+                if (!enemy.Targetable || enemy.Kind==EnemyKind.Bubble) continue;
                 remaining++;
                 var p = room.view.WorldToScreenPoint(enemy.transform.position + Vector3.up * (enemy.Boss ? 3.4f : 2.1f));
                 float x = p.x / scale, y = h - p.y / scale - 15;
@@ -149,14 +149,27 @@ namespace Apollo.Combat
             {
                 var duel=room.Duel;
                 var boss=duel.Boss;
-                Label(0,3,w,"波塞冬    /    "+duel.Caption,White,21,TextAnchor.MiddleCenter);
+                int hp=Mathf.CeilToInt(100f*boss.Life/boss.MaxLife);
+                Label(0,3,w,"波塞冬 "+hp+"%    /    "+duel.Caption,White,21,TextAnchor.MiddleCenter);
                 RectFill(w/2-157,37,314,9,Hex("332B44"));
                 RectFill(w/2-157,37,314f*boss.Life/boss.MaxLife,9,Ice);
                 RectFill(w/2-157,50,314f*boss.Poise,3,Purple);
                 if(!room.Finished)
                 {
                     RectFill(w/2-182,67,364,33,ink);
-                    Label(0,68,w,duel.Rooted?"束缚中 · 空格挣脱":duel.Hint,Gold,17,TextAnchor.MiddleCenter);
+                    string hint=duel.QuakeCharge>0?"震波蓄力 · 圆环收拢后向外爆发":duel.Hint;
+                    if(duel.Recovering) hint="大招收势 · 趁机反击";
+                    if(duel.Slowed)
+                    {
+                        RectFill(14,128,152,32,ink);
+                        Label(22,129,140,"泡沫减速 30%",Ice,16);
+                    }
+                    Label(0,68,w,duel.Rooted?"束缚中 · 空格挣脱":hint,Gold,17,TextAnchor.MiddleCenter);
+                    if(duel.QuakeCharge>0)
+                    {
+                        RectFill(w/2-182,100,364,5,ink);
+                        RectFill(w/2-182,100,364*duel.QuakeCharge,5,duel.QuakeCharge>.82f?White:Ice);
+                    }
                     if(hall.Returned && hall.HarmonyEquipped)
                     {
                         string counter=duel.Cooldown>0?"冷却 "+duel.Cooldown.ToString("0.0")+" 秒":

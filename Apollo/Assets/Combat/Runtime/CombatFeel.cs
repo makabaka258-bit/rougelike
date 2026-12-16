@@ -78,7 +78,7 @@ namespace Apollo.Combat
             Vector3 result=axis;
             foreach(var enemy in enemies)
             {
-                if(enemy.Life<=0) continue;
+                if(!enemy.Targetable) continue;
                 Vector3 offset=Flat(enemy.transform.position-origin);
                 float dist=offset.magnitude;
                 if(dist>reach+step+.5f || dist<.01f) continue;
@@ -126,7 +126,7 @@ namespace Apollo.Combat
             float half=Mathf.Abs(arc)*(to-from)*.5f;
             foreach(var enemy in room.Enemies)
             {
-                if(enemy.Life<=0 || hit.Contains(enemy)) continue;
+                if(!enemy.Targetable || hit.Contains(enemy)) continue;
                 var v=Flat(enemy.transform.position-origin);
                 float distance=v.magnitude;
                 float margin=enemy.Boss?.34f:.19f;

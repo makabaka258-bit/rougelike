@@ -50,7 +50,7 @@ namespace Apollo.Combat
             var enemies = room.Enemies;
             bool Valid(CombatEnemy e)
             {
-                if (!e || e.Life <= 0) return false;
+                if (!e || !e.Targetable) return false;
                 var offset = Blocks.Flat(e.transform.position-origin);
                 return offset.sqrMagnitude <= Range*Range && !room.Blocked(origin,offset);
             }

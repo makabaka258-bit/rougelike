@@ -89,10 +89,12 @@ public static class CombatChecks
             request=room.Current;
             request.powerReturned=false;
             room.Begin(request);
+            room.Duel.SetOpeningWave(0,4);
             Step(100);
             Expect(room.Enemies[0].Echoes==1,"borrowed echo");
             request.powerReturned=true;
             room.Begin(request);
+            room.Duel.SetOpeningWave(0,4);
             Step(100);
             Expect(!room.Enemies[0].HasEcho && room.Enemies[0].Echoes==0 && room.Player.Life<100,"base attack without echo");
             hall.StartPractice(2);

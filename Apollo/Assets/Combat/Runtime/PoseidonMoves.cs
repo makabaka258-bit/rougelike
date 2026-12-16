@@ -17,7 +17,7 @@ namespace Apollo.Combat
         }
 
         void Swing(Vector3 at,Vector3 dir,float arc,float radius,float delay,bool back,
-                   bool gold=false,CombatEnemy arm=null)
+                   bool gold=false,CombatEnemy arm=null,int damage=9)
         {
             float yaw=Mathf.Atan2(dir.x,dir.z)*Mathf.Rad2Deg;
             bool Alive()=>arm==null || arm.Life>0;
@@ -29,7 +29,7 @@ namespace Apollo.Combat
             },gold);
             After(delay,()=>{
                 if(!Alive()) return;
-                if((Hero-at).magnitude<=radius && Vector3.Angle(Hero-at,dir)<=arc*.5f) Hurt(at,9);
+                if((Hero-at).magnitude<=radius && Vector3.Angle(Hero-at,dir)<=arc*.5f) Hurt(at,damage);
                 room.Sound.Play(Cue.Reap);
                 During(0,.17f,p=>Line(at,at+Turn(dir,(p-.5f)*arc*(back?-1:1))*radius,.26f,gold?Gold:Ice,.46f),gold);
             },gold);
@@ -173,14 +173,12 @@ namespace Apollo.Combat
                 During(0,.6f,p=>Arc(at,p,Ice));
                 After(.6f,()=>{
                     if(Physics.CheckSphere(at+Vector3.up*.8f,.48f,CombatRoom.Walls)) return;
-                    var arm=room.Spawn(EnemyKind.Tentacle,at);
-                    arms.Add(arm);
+                    var arm=Hazard(EnemyKind.Tentacle,at,6.1f);
                     for(int n=0;n<3;n++)
                     {
-                        int style=(n+arms.Count-1)%3;
+                        int style=(n+(at.x<Hero.x?0:1))%3;
                         After(.35f+n*1.95f,()=>ArmStrike(arm,style));
                     }
-                    After(6.1f,()=>{ arms.Remove(arm); room.RemoveSummon(arm); });
                 });
             }
         }
@@ -239,7 +237,8 @@ namespace Apollo.Combat
             for(int i=0;i<4;i++)
             {
                 int side=i;
-                After(i*.83f,()=>Wall(side%2==1,side>=2,side%2==1?bounds.center.y:bounds.center.x,.95f,false,true));
+                var route=new TideRoute(bounds,Turn(Vector3.back,side*90),0);
+                After(i*.83f,()=>Wall(route,.95f,route.extent*2/13,false,true));
             }
             After(4.55f,()=>{
                 Hint="躲开落地重砸";

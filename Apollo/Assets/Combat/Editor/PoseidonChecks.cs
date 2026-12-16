@@ -29,6 +29,7 @@ public static class PoseidonChecks
                 powerReturned=returned,powers=returned?new[]{Power.Harmony}:Array.Empty<Power>()
             };
             room.Begin(req);
+            room.Duel.SetOpeningWave(0,4);
             return room.Duel;
         }
         void Step(float seconds)
@@ -65,6 +66,27 @@ public static class PoseidonChecks
             Expect(!room.Cast(0,zero),"no repeated reflection");
             Step(2.3f);
             Expect(room.Player.Life==100 && d.Boss.Life==d.Boss.MaxLife-110,"reflected damage");
+            foreach(float yaw in new[]{0f,37f,90f,132f,180f,223f,270f,312f})
+            {
+                d=Start(false,zero);
+                d.SetOpeningWave(yaw,4);
+                Step(3.45f);
+                Expect(room.Player.Life==83 && d.Boss.Echoes==1,"same heading on echo "+yaw+" life "+room.Player.Life);
+                d=Start(false,Apollo.Combat.Blocks.Turn(right,yaw)*2.5f);
+                d.SetOpeningWave(yaw,2.5f);
+                Step(3.45f);
+                Expect(room.Player.Life==100,"safe lane through both waves "+yaw);
+            }
+            d=Start(true,new Vector3(3,0,-1));
+            d.SetOpeningWave(45,-4);
+            Step(3.2f);
+            Expect(room.Player.Life==100,"oblique cover behind the north-east pillar");
+            d=Start(true);
+            d.SetOpeningWave(-30,4);
+            Step(.2f);
+            Expect(room.Cast(0,zero),"reflect angled wave");
+            Step(2.25f);
+            Expect(room.Player.Life==100 && d.Boss.Life==d.Boss.MaxLife-110,"angled reflection hits once");
             d=Start();
             d.Preview(Move.Combo);
             Step(3.4f);
@@ -73,6 +95,14 @@ public static class PoseidonChecks
             d.Preview(Move.Rush);
             Step(1.6f);
             Expect(d.Boss.Staggered && room.Player.Life<100,"rush and wall stun");
+            d=Start(true,new Vector3(0,0,1.8f));
+            d.Preview(Move.Quake);
+            Step(1.1f);
+            Expect(d.QuakeCharge>.88f && room.Player.Life==100,"clear harmless warning before shock");
+            Step(.4f);
+            Expect(d.QuakeCharge==0 && room.Player.Life==92,"first shock follows wind-up");
+            Step(1.65f);
+            Expect(room.Player.Life==76,"three distinct shock hits");
             d=Start(true);
             d.Preview(Move.Quake);
             Expect(room.Cast(0,zero),"return shock");

@@ -106,81 +106,136 @@ namespace Apollo.Combat
                 else if(!hit && Crossed(Hero)) { hit=true; Hurt(from,8); }
             },gold);
         }
+        const float QuakeWindup=1.2f;
+        public float QuakeCharge { get; private set; }
+
         void Quake()
         {
             var at=Center;
             void Cast(bool gold)
             {
-                Ripple(at,.65f,10,gold);
-                Ripple(at,1.35f,8,gold);
-                Ripple(at,2.25f,12,gold);
+                Color tint=gold?Gold:Ice;
+                During(0,QuakeWindup,p=>{
+                    if(!gold)
+                    {
+                        QuakeCharge=p<1?p:0;
+                        Boss.RaiseTrident(Mathf.Min(p*1.6f,(1-p)*7));
+                    }
+                    // The wind-up contracts; only the outgoing rings can deal damage.
+                    float r=Mathf.Lerp(4.6f,1.35f,p);
+                    for(int i=0;i<8;i++)
+                    {
+                        float yaw=i*45;
+                        Arc(at,r,p>.82f?White:tint,.15f,29,yaw);
+                        var tip=at+Turn(Vector3.forward,yaw)*r;
+                        for(int s=-1;s<=1;s+=2)
+                            Line(tip,tip+Turn(Vector3.forward,yaw+s*35)*.55f,.11f,tint);
+                    }
+                },gold);
+                After(QuakeWindup-.43f,()=>room.Sound.Play(Cue.Draw),gold);
+                After(QuakeWindup-.16f,()=>room.Sound.Play(Cue.Full),gold);
+                Ripple(at,QuakeWindup,10,gold);
+                Ripple(at,QuakeWindup+.7f,8,gold);
+                Ripple(at,QuakeWindup+1.6f,12,gold);
             }
             Cast(false);
             Remember(()=>{ Phantom(at); Cast(true); });
-            Offer("重奏震波",4,()=>Ripple(Hero,.1f,14,false,true));
+            Offer("重奏震波",4.55f,()=>Ripple(Hero,.1f,14,false,true));
         }
 
-        // For a vertical wave, u is the horizontal lane. Swapping axes gives a lateral wave.
-        void Wall(bool lateral,bool reverse,float gap,float warning,bool gold=false,bool flood=false)
+        void WarnWall(TideRoute route,Color tint,float p)
         {
-            float lo=lateral?bounds.yMin:bounds.xMin, hi=lateral?bounds.yMax:bounds.xMax;
-            float start=lateral?bounds.xMin:bounds.yMin, end=lateral?bounds.xMax:bounds.yMax;
-            if(!reverse) (start,end)=(end,start);
-            float travel=Mathf.Abs(end-start)/(flood?13:9);
-            Vector3 Point(float u,float v)=>lateral?new Vector3(v,0,u):new Vector3(u,0,v);
-            float Lane(Vector3 p)=>lateral?p.z:p.x;
-            float Along(Vector3 p)=>lateral?p.x:p.z;
+            for(int sign=-1;sign<=1;sign+=2)
+            {
+                float u=route.gap+sign*TideRoute.HalfGap;
+                if(route.LaneEnds(u,out float start,out float end))
+                    Line(route.Point(u,start),route.Point(u,end),.075f,Safe);
+            }
+            // At an oblique angle the very first front touches only a corner.
+            // Animated arrows along the incoming edges show the full direction.
+            for(float u=-route.width+.8f;u<route.width;u+=1.6f)
+            {
+                if(route.SafeLane(u) || !route.LaneEnds(u,out float start,out float end) || end-start<2) continue;
+                Vector3 foot=route.Point(u,start+.12f);
+                Vector3 tip=foot+route.direction*(.88f+.85f*p);
+                Line(foot,tip,.09f,tint);
+                for(int sign=-1;sign<=1;sign+=2)
+                    Line(tip,tip-route.direction*.4f+route.across*(sign*.28f),.105f,tint);
+            }
+        }
+
+        void Wall(TideRoute route,float warning,float travel,bool gold=false,bool flood=false)
+        {
             Color tint=gold?Gold:Ice;
             bool reflected=false, hit=false;
-            float reached=start;
-            const float halfGap=1.65f;
+            float reached=-route.extent;
             void Front(float v,Color c,float thick,float h)
             {
-                Line(Point(lo,v),Point(gap-halfGap,v),thick,c,h);
-                Line(Point(gap+halfGap,v),Point(hi,v),thick,c,h);
+                if(!route.Front(v,out float lo,out float hi)) return;
+                float left=Mathf.Min(route.gap-TideRoute.HalfGap,hi);
+                float right=Mathf.Max(route.gap+TideRoute.HalfGap,lo);
+                if(left>lo) Line(route.Point(lo,v),route.Point(left,v),thick,c,h);
+                if(right<hi) Line(route.Point(right,v),route.Point(hi,v),thick,c,h);
             }
-            During(0,warning,p=>{
-                if(reflected) return;
-                Front(start,tint,.12f+p*.5f,.23f);
-                for(int j=-1;j<=1;j+=2)
-                    Line(Point(gap+halfGap*j,start),Point(gap+halfGap*j,end),.065f,Safe);
-            },gold);
+            During(0,warning,p=>{ if(!reflected) WarnWall(route,tint,p); },gold);
             After(warning,()=>{ if(!reflected) room.Sound.Play(gold?Cue.Note:Cue.Heavy); },gold);
             During(warning,travel,p=>{
                 if(reflected) return;
-                reached=Mathf.Lerp(start,end,p);
+                reached=Mathf.Lerp(-route.extent,route.extent,p);
                 Front(reached,tint,.47f,.68f);
-                Front(reached+Mathf.Sign(start-end)*.45f,gold?White:Sea,.31f,.29f);
-                if(hit || Mathf.Abs(Along(Hero)-reached)>.55f || Mathf.Abs(Lane(Hero)-gap)<halfGap) return;
+                Front(reached-.45f,gold?White:Sea,.31f,.29f);
+                if(hit || Mathf.Abs(route.Along(Hero)-reached)>.55f || route.SafeLane(route.Lane(Hero))) return;
                 hit=true;
                 if(flood && OnPlatform(Hero)) return;
-                Hurt(Point(Lane(Hero),start),gold?7:10);
+                Hurt(route.Origin(Hero,-route.extent),gold?7:10);
             },gold);
             if(!gold && !flood)
                 Offer("反推巨浪",warning+travel,()=>{
                     reflected=true;
-                    float anchor=reached;
-                    float target=start;
-                    // A reply during the wind-up starts at Apollo's end of the lane.
-                    if(Mathf.Abs(anchor-start)<.1f) anchor=end;
+                    // Before launch, sweep back across the full room. After launch,
+                    // reverse the current front and trace each target's own lane.
+                    float anchor=reached+route.extent<.1f?route.extent:reached;
                     var struck=new HashSet<CombatEnemy>();
-                    During(0,Mathf.Abs(target-anchor)/12,p=>{
-                        float v=Mathf.Lerp(anchor,target,p);
-                        Line(Point(lo,v),Point(hi,v),.55f,Purple,.64f);
-                        Friendly(x=>Mathf.Abs(Along(x)-v)<.72f,110,Point(Lane(Center),anchor),struck);
+                    During(0,(anchor+route.extent)/12,p=>{
+                        float v=Mathf.Lerp(anchor,-route.extent,p);
+                        if(route.Front(v,out float lo,out float hi))
+                            Line(route.Point(lo,v),route.Point(hi,v),.55f,Purple,.64f);
+                        foreach(var enemy in room.Enemies)
+                        {
+                            if(enemy.Life<=0 || struck.Contains(enemy)) continue;
+                            var at=Flat(enemy.transform.position);
+                            if(Mathf.Abs(route.Along(at)-v)>.72f) continue;
+                            var path=at-route.Origin(at,anchor);
+                            if(room.Blocked(at-path,path)) continue;
+                            struck.Add(enemy);
+                            enemy.Damage(room.Player.ScaleDamage(110),-route.direction*1.4f,false,false,Contact.Music);
+                        }
                     });
                 });
         }
 
-        void CastWall()
+        TideRoute? openingRoute;
+        // A fixed route for training scenarios. Ordinary encounters sample a new heading on every cast.
+        public void SetOpeningWave(float yaw,float gapOffset)
         {
-            float gap=bounds.center.x+bounds.width*UnityEngine.Random.Range(.16f,.29f)*(UnityEngine.Random.value<.5f?-1:1);
-            Wall(false,false,gap,.85f);
+            if(opening) openingRoute=new TideRoute(bounds,Turn(Vector3.back,yaw),gapOffset);
+        }
+
+        float CastWall()
+        {
+            var route=openingRoute ?? new TideRoute(bounds,Turn(Vector3.back,UnityEngine.Random.Range(0f,360f)),
+                Mathf.Min(bounds.width,bounds.height)*UnityEngine.Random.Range(.20f,.36f)*(UnityEngine.Random.value<.5f?-1:1));
+            openingRoute=null;
+            const float warning=.85f;
+            float travel=route.extent*2/9;
+            Wall(route,warning,travel);
             if(Boss.HasEcho)
             {
-                After(.8f,()=>{ Boss.Echoes++; Caption="回响之潮"; Wall(false,false,gap,.85f,true); });
-                Remember(()=>{ Phantom(new Vector3(gap,0,bounds.yMax)); Wall(false,false,gap,.85f,true); });
+                After(.8f,()=>{ Boss.Echoes++; Caption="回响之潮"; Wall(route,warning,travel,true); });
+                Remember(()=>{ Phantom(route.Origin(route.Point(route.gap,0),-route.extent)); Wall(route,warning,travel,true); });
             }
+            // Longer diagonal sweeps get enough time to leave the arena before the next move.
+            return warning+travel+(Boss.HasEcho?1.2f:.5f);
         }
     }
 }
