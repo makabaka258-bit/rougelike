@@ -20,6 +20,7 @@ namespace Apollo.Combat
         public event Action<ApolloPlayer> ConfigureWeapons;
         public event Action Interacted;
         public RoomRequest Current { get; private set; }
+        public PoseidonDuel Duel { get; private set; }
         public TrainingMap Navigation { get; set; }
         public bool Paused { get; set; }
         public bool Waiting { get; set; }
@@ -40,6 +41,9 @@ namespace Apollo.Combat
                 !request.bounds.Contains(new Vector2(request.spawn.x, request.spawn.z)))
                 throw new ArgumentException("Invalid room, spawn or encounter ID");
             CheckPowers(request.powers);
+            if (Array.FindAll(request.enemies, e => e.kind == EnemyKind.TideKeeper).Length > 1 ||
+                Array.Exists(request.enemies, e => e.kind == EnemyKind.Tentacle))
+                throw new ArgumentException("Only one Poseidon per room. Tentacles are summoned in combat.");
             if (actors)
             {
                 actors.gameObject.SetActive(false);
@@ -56,17 +60,32 @@ namespace Apollo.Combat
             actors = Group(transform, "Encounter", Vector3.zero);
             Player = Instantiate(playerPrefab, request.spawn, Quaternion.identity, actors);
             Player.Initialize(this, request.weapon, request.health, ConfigureWeapons);
+            Duel = null;
             foreach (var info in request.enemies)
             {
-                var t = Group(actors, info.kind.ToString(), Vector3.zero);
-                t.position = info.at;
-                t.gameObject.layer = 2;
-                var enemy = t.gameObject.AddComponent<CombatEnemy>();
-                enemy.Initialize(this, info.kind, request.powerReturned);
-                enemies.Add(enemy);
+                var enemy = Spawn(info.kind,info.at);
+                if (enemy.Boss) Duel = new PoseidonDuel(this,enemy,actors);
             }
             PrepareWater(request.pools);
             Physics.SyncTransforms();
+        }
+
+        internal CombatEnemy Spawn(EnemyKind kind, Vector3 at)
+        {
+            var t = Group(actors,kind.ToString(),Vector3.zero);
+            t.position = at;
+            t.gameObject.layer = 2;
+            var enemy = t.gameObject.AddComponent<CombatEnemy>();
+            enemy.Initialize(this,kind,Current.powerReturned);
+            enemies.Add(enemy);
+            return enemy;
+        }
+
+        internal void RemoveSummon(CombatEnemy enemy)
+        {
+            enemies.Remove(enemy);
+            enemy.gameObject.SetActive(false);
+            Destroy(enemy.gameObject);
         }
 
         public void Constrain(Transform t, float radius)
@@ -123,6 +142,7 @@ namespace Apollo.Combat
             attackSpacing-=dt;
             Navigation?.RouteTo(Player.transform.position);
             TickWater(dt);
+            Duel?.Tick(dt);
             foreach (var e in enemies) e.Tick(dt);
             TickShots(dt);
             ResolveIfDone();
@@ -131,6 +151,7 @@ namespace Apollo.Combat
         public void ResolveIfDone()
         {
             if (Finished || !Player) return;
+            if (Duel != null && (Duel.Boss.Life == 0 || Player.Life == 0)) Duel.Clear();
             if (Player.Life > 0 && enemies.Exists(e => e.Life > 0)) return;
             Finished = true;
             Resolved?.Invoke(new CombatResult(Current, Player.Life));

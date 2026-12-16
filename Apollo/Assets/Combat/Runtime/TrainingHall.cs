@@ -11,6 +11,7 @@ namespace Apollo.Combat
         public CombatRoom Room { get; private set; }
         public int Mode { get; private set; }
         public bool Returned { get; private set; }
+        public bool HarmonyEquipped { get; private set; } = true;
         public bool Waiting => Room.Waiting;
         public string Outcome { get; private set; }
         Weapon weapon;
@@ -56,6 +57,18 @@ namespace Apollo.Combat
             Room.Player.TransformWeapon();
             Room.Player.Tick(.2f,new CombatInput{aim=Vector3.forward,specialDown=true});
             valid &= Room.Player.BuffCooldown==20 && Room.Player.Target==Room.Enemies[0];
+            Room.Waiting=false;
+            for (int i=0;i<100;i++) Room.Advance(.025f);
+            valid &= Room.Duel.Boss.Echoes==1 && Room.Player.Life<100;
+            Room.Duel.Boss.Damage(5000,Vector3.zero);
+            Room.ResolveIfDone();
+            valid &= Room.Finished && Returned;
+            StartPractice(1);
+            Room.Waiting=false;
+            Room.Advance(.025f);
+            valid &= !Room.Duel.Boss.HasEcho && Room.Cast(0,Vector3.zero);
+            for(int i=0;i<55;i++) Room.Advance(.025f);
+            valid &= Room.Duel.Boss.Life<Room.Duel.Boss.MaxLife && Room.Player.Life==100;
             StartPractice(2);
             yield return null;
             valid &= Room.Cast(0, Vector3.zero) && Room.Cast(1, Vector3.zero) && Room.FogCount == 7;
@@ -93,7 +106,8 @@ namespace Apollo.Combat
             if (mode == 1)
             {
                 request.enemies = new[] { new EnemySpawn(EnemyKind.TideKeeper,0,3.5f) };
-                request.bossId = "test-tide";
+                request.bossId = "poseidon";
+                if (Returned && HarmonyEquipped) request.powers = new[] { Power.Harmony };
                 request.powerReturned = Returned;
             }
             if (mode == 2)
@@ -103,6 +117,7 @@ namespace Apollo.Combat
                 for (int i = 0; i < 7; i++) request.pools[i] = Vector3.right * (i - 3) * 2;
             }
             Room.Begin(request);
+            if (mode==1) BuildCoast();
             Room.AppliedKick=lastKick=Vector3.zero;
             lead=Vector3.zero;
             Room.view.transform.position = cameraOffset + (mode == 0 ? request.spawn : Vector3.zero);
@@ -110,9 +125,38 @@ namespace Apollo.Combat
             Outcome = "";
         }
 
+        void BuildCoast()
+        {
+            var shore=Group(Room.Player.transform.parent,"Outer sea",Vector3.zero);
+            Box(shore,Room.stone,Hex("10263E"),Vector3.down*1.16f,new Vector3(70,.25f,40));
+            for(int i=-1;i<=1;i+=2)
+            {
+                for(int j=0;j<11;j++)
+                {
+                    float x=(12.35f+j*.92f)*i;
+                    float z=7.4f*Mathf.Sin(j*2.14f+i);
+                    Box(shore,Room.stone,Hex("17445B"),new Vector3(x,-.98f,z),new Vector3(.9f,.08f,9+j%4),0);
+                    Box(shore,Room.stone,Hex("246379"),new Vector3(x,-.88f,z),new Vector3(.16f,.04f,1.5f+j%4),0);
+                }
+                for(int j=-1;j<=1;j+=2)
+                {
+                    var at=new Vector3(i*13.45f,-1,j*5.15f);
+                    Box(shore,Room.stone,Hex("101B34"),at, new Vector3(2.3f,1.2f,2.3f),45);
+                    Box(shore,Room.stone,Hex("263654"),at+Vector3.up, new Vector3(1.25f,2.6f,1.25f),45);
+                    Box(shore,Room.stone,Hex("AE8857"),at+Vector3.up*2.26f,new Vector3(1.5f,.14f,1.5f),45);
+                    Box(shore,Room.stone,Ice,at+Vector3.up*2.62f,Vector3.one*.48f,45);
+                }
+            }
+        }
+
         void OnResolved(CombatResult result)
         {
-            if (result.cleared && Mode == 1) Returned = true;
+            if (result.cleared && Mode == 1 && result.bossId == "poseidon" && Room.Duel != null && !Returned)
+            {
+                Returned = HarmonyEquipped = true;
+                Outcome = "夺回琴律 · 复战按 1 反制";
+                return;
+            }
             Outcome = result.died ? "阿波罗阵亡" : "试炼完成";
         }
 
@@ -171,6 +215,11 @@ namespace Apollo.Combat
             {
                 Returned = !Returned;
                 StartPractice(1);
+            }
+            if (Mode == 1 && Returned && Input.GetKeyDown(KeyCode.H))
+            {
+                HarmonyEquipped = !HarmonyEquipped;
+                Room.SetPowers(HarmonyEquipped ? new[]{ Power.Harmony } : Array.Empty<Power>());
             }
             if (Room.Finished || Survey) return;
             if (Mode == 2 && Input.GetKeyDown(KeyCode.T)) Room.ToggleChannel();

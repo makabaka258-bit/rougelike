@@ -10,7 +10,7 @@ namespace Apollo.Combat
         GUIStyle text;
         Font font;
         readonly Color ink = Hex("0C1020"), muted = Hex("ADB8D4");
-        static readonly string[] modes = { "九庭遗迹", "潮汐守卫", "浅水试验" };
+        static readonly string[] modes = { "九庭遗迹", "波塞冬", "浅水试验" };
 
         void Awake()
         {
@@ -145,10 +145,34 @@ namespace Apollo.Combat
                 hero.Stage>0 ? hero.Stage+" / 4" : "";
             Label(262,7,214,hero.Form.Name+"   "+action,Gold,21);
             Label(262,34,213,state+(hero.Equipped==Weapon.Lyre?"   音符 "+hero.Notes:""),muted,15);
-            Label(0,9,w,"A P O L L O     /     " + modes[hall.Mode],White,21,TextAnchor.MiddleCenter);
-            Label(0,36,w,"敌方剩余   " + remaining + (hall.Mode == 0 ? "    /    地图 " + hall.Map.seed : ""),muted,14,TextAnchor.MiddleCenter);
+            if (hall.Mode == 1 && room.Duel != null)
+            {
+                var duel=room.Duel;
+                var boss=duel.Boss;
+                Label(0,3,w,"波塞冬    /    "+duel.Caption,White,21,TextAnchor.MiddleCenter);
+                RectFill(w/2-157,37,314,9,Hex("332B44"));
+                RectFill(w/2-157,37,314f*boss.Life/boss.MaxLife,9,Ice);
+                RectFill(w/2-157,50,314f*boss.Poise,3,Purple);
+                if(!room.Finished)
+                {
+                    RectFill(w/2-182,67,364,33,ink);
+                    Label(0,68,w,duel.Rooted?"束缚中 · 空格挣脱":duel.Hint,Gold,17,TextAnchor.MiddleCenter);
+                    if(hall.Returned && hall.HarmonyEquipped)
+                    {
+                        string counter=duel.Cooldown>0?"冷却 "+duel.Cooldown.ToString("0.0")+" 秒":
+                            duel.Answer!=""?duel.Answer:"等待海潮";
+                        RectFill(w-270,h-98,256,34,ink);
+                        Label(w-270,h-96,256,"1    琴律  /  "+counter,Purple,18,TextAnchor.MiddleCenter);
+                    }
+                }
+            }
+            else
+            {
+                Label(0,9,w,"A P O L L O     /     " + modes[hall.Mode],White,21,TextAnchor.MiddleCenter);
+                Label(0,36,w,"敌方剩余   " + remaining + (hall.Mode == 0 ? "    /    地图 " + hall.Map.seed : ""),muted,14,TextAnchor.MiddleCenter);
+            }
             Label(w-429,9,396,"F1 遗迹    F2 首领    F3 神力    F4 调参",Gold,18,TextAnchor.MiddleRight);
-            Label(w-459,35,426,hall.Mode == 1 ? (hall.Returned ? "已归还 · 无回声" : "未归还 · 有回声") + "   B 切换" :
+            Label(w-459,35,426,hall.Mode == 1 ? (hall.Returned ? "已归还    H "+(hall.HarmonyEquipped?"卸下":"装备")+"琴律" : "琴律被夺 · 警惕金色回响") + "    B 模拟归还" :
                 hall.Mode == 2 ? "指向水面   1 降疫   2 琴律   3 净化   T 断流" : "M  地图     N  换图     E  在中央庭南侧祭坛换装",muted,16,TextAnchor.MiddleRight);
 
             if (!hall.Survey)
@@ -183,7 +207,7 @@ namespace Apollo.Combat
             if (hall.Waiting && !hall.Survey)
             {
                 RectFill(w/2-161,h-104,322,38,ink);
-                Label(0,h-100,w,"移动或攻击，开始试炼",Gold,18,TextAnchor.MiddleCenter);
+                Label(0,h-100,w,hall.Mode==1?"移动或攻击，挑战波塞冬":"移动或攻击，开始试炼",Gold,18,TextAnchor.MiddleCenter);
             }
             if (room.Finished)
             {

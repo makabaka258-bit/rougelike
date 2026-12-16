@@ -58,6 +58,8 @@ namespace Apollo.Combat
         public bool Cast(int slot, Vector3 at)
         {
             if (Finished || slot < 0 || slot >= Current.powers.Length || cooldown[slot] > 0) return false;
+            if (Duel != null && Current.powers[slot] == Power.Harmony && Duel.Boss.Life > 0)
+                return Duel.Reply();
             var source = At(at);
             if (source == null) return false;
             switch (Current.powers[slot])

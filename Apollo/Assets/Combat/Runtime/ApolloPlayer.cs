@@ -233,6 +233,7 @@ namespace Apollo.Combat
         void Move(Vector3 input,float dt)
         {
             if(rushing) return;
+            if(Room.Duel?.Rooted == true) { movement=Vector3.zero; return; }
             input=Vector3.ClampMagnitude(input,1);
             if(Vector3.Dot(input,movement)<0) movement=input;
             else movement=Vector3.MoveTowards(movement,input,dt*(input.sqrMagnitude>0?28:38));

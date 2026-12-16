@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Apollo.Combat
 {
     public enum Weapon { Crescent, Lyre }
-    public enum EnemyKind { Pursuer, Oracle, TideKeeper }
+    public enum EnemyKind { Pursuer, Oracle, TideKeeper, Tentacle }
     public enum Power { Plague, Harmony, Purify }
 
     [Serializable]
