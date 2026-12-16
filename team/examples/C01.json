@@ -1,0 +1,74 @@
+{
+  "offer": {
+    "offerId": "demo-rebirth-001",
+    "weapons": [
+      {
+        "id": "Crescent",
+        "label": "弦月镰 / 长弓"
+      },
+      {
+        "id": "Lyre",
+        "label": "双刀 / 里拉琴"
+      }
+    ],
+    "powers": [
+      {
+        "id": "Harmony",
+        "label": "琴律",
+        "unlocked": true
+      },
+      {
+        "id": "Plague",
+        "label": "降疫",
+        "unlocked": true
+      },
+      {
+        "id": "Purify",
+        "label": "净化",
+        "unlocked": false
+      }
+    ],
+    "god": {
+      "id": "demo-hermes",
+      "label": "赫尔墨斯"
+    },
+    "blessings": [
+      {
+        "id": "demo-swift",
+        "label": "疾步",
+        "description": "提高移动速度"
+      },
+      {
+        "id": "demo-shift",
+        "label": "轻转",
+        "description": "变形后获得短暂加速"
+      },
+      {
+        "id": "demo-coins",
+        "label": "旅资",
+        "description": "开局获得额外金币"
+      }
+    ]
+  },
+  "exampleSelection": {
+    "offerId": "demo-rebirth-001",
+    "weaponId": "Lyre",
+    "powerIds": [
+      "Harmony",
+      "Plague"
+    ],
+    "blessingId": "demo-shift"
+  },
+  "exampleReplies": [
+    {
+      "offerId": "demo-rebirth-001",
+      "accepted": true,
+      "message": "出发"
+    },
+    {
+      "offerId": "demo-rebirth-001",
+      "accepted": false,
+      "message": "选择已过期，请刷新候选"
+    }
+  ]
+}
