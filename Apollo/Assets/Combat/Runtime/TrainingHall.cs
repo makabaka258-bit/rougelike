@@ -1,6 +1,9 @@
 using System;
+using Apollo.Audio;
 using UnityEngine;
 using static Apollo.Combat.Blocks;
+
+using static Apollo.Combat.Balance;
 
 namespace Apollo.Combat
 {
@@ -27,6 +30,14 @@ namespace Apollo.Combat
         public void Start()
         {
             Room = GetComponent<CombatRoom>();
+#if UNITY_EDITOR || DEBUG
+            if(Debug.isDebugBuild) Room.Tools = new TrainingTools(this);
+            if(Debug.isDebugBuild && !Application.isEditor && !Balance.TryReload(out var warning))
+            {
+                Debug.LogWarning(warning);
+                Debug.LogWarning("开发版外部表无效，使用包内默认值");
+            }
+#endif
             sanctuary = GameObject.Find("Sanctuary");
             seed = UnityEngine.Random.Range(1000,10000);
             cameraOffset = Room.view.transform.position;
@@ -34,6 +45,16 @@ namespace Apollo.Combat
             Room.Interacted += UseAltar;
             Room.SwapRequested += Swap;
             StartPractice(0);
+#if UNITY_EDITOR || DEBUG
+            if(Application.isBatchMode && Debug.isDebugBuild &&
+                Array.IndexOf(Environment.GetCommandLineArgs(),"-verifyBalance")>=0)
+            {
+                var hero=Room.Player;
+                Debug.Log($"Balance HP={hero.Life} Dash={hero.Charges} Scythe={Scythe.Reach} Boss={GameData.Boss.hp}");
+                Application.Quit(0);
+                return;
+            }
+#endif
             if (Application.isBatchMode && Array.IndexOf(Environment.GetCommandLineArgs(), "-verifyTraining") >= 0)
                 StartCoroutine(VerifyBuild());
         }
@@ -45,7 +66,40 @@ namespace Apollo.Combat
             bool valid = Map.Walkable == Map.Connected && Room.Enemies.Count == 15 &&
                 Room.Player.forms.Length >= 4 && Room.Player.TransformWeapon();
             var hero=Room.Player;
+#if UNITY_EDITOR || DEBUG
+            if(Debug.isDebugBuild)
+            {
+                var tools=Room.Tools;
+                tools.Toggle();
+                valid &= Room.Paused && tools.Open;
+                tools.Immortal=true;
+                hero.Hit(10);
+                valid &= hero.Life==100 && tools.AddEnemy(EnemyKind.Pursuer);
+                tools.Step();
+                valid &= tools.Hold && tools.Seconds>0 && Room.Paused;
+                tools.ResetOptions();
+                tools.Toggle();
+                tools.PracticeLink(0);
+                Room.WaitForRelease=false;
+                Room.Simulate(.01f,new CombatInput{aim=Vector3.forward*2,attackDown=true});
+                for(int i=0;i<90 && tools.Dealt==0;i++) Room.Simulate(.01f,new CombatInput{aim=Vector3.forward*2});
+                Room.Simulate(.01f,new CombatInput{aim=Vector3.forward*2,morph=true});
+                for(int i=0;i<105;i++) Room.Simulate(.01f,new CombatInput{aim=Vector3.forward*2});
+                valid &= tools.Passed && tools.Links==1 && tools.Totals(1).morphDamage>0;
+                Debug.Log(valid ? "PASS A09 single target" : "FAIL A09 single target");
+                StartPractice(0);
+                hero=Room.Player;
+                hero.TransformWeapon();
+                Debug.Log(valid ? "PASS training debug controls" : "FAIL training debug controls");
+            }
+#else
+            if(Debug.isDebugBuild) valid=false;
+#endif
             valid &= hero.Charges==2 && Room.Sound!=null;
+            var audio=Room.Sound.Manager;
+            valid &= audio && audio.Bank && audio.Bank.Get(SoundId.SeaWall)!=null &&
+                     audio.Bank.Get(SoundId.VoiceBossIntro)!=null && audio.Bank.Get(SoundId.UiOpen)!=null;
+            int poolSize=audio.GetComponents<AudioSource>().Length;
             hero.Tick(.02f,new CombatInput{aim=Vector3.forward,specialDown=true,special=true});
             valid &= hero.Phase==AttackPhase.Charging;
             hero.Tick(.1f,new CombatInput{aim=Vector3.forward,specialUp=true});
@@ -87,27 +141,29 @@ namespace Apollo.Combat
             Room.Simulate(.02f,new CombatInput{move=Vector3.forward,dodge=true});
             valid &= Room.Player.Charges==1 && Room.Player.Dashing;
             ToggleTuning();
-            valid &= Room.Paused;
+            valid &= Room.Paused && audio.Paused;
             ToggleTuning();
-            valid &= !Room.Paused;
+            valid &= !Room.Paused && !audio.Paused && audio==Room.Sound.Manager &&
+                audio.GetComponents<AudioSource>().Length==poolSize;
             Debug.Log(valid ? "PASS Apollo Player" : "FAIL Apollo Player");
             Application.Quit(valid ? 0 : 1);
         }
 
         public void StartPractice(int mode)
         {
+            bool switching=Room.Player && Mode!=mode;
             Mode = mode;
             Survey = false;
             sanctuary.SetActive(mode != 0);
             if (Map == null) Map = new TrainingMap(Room.stone, seed);
             Map.root.gameObject.SetActive(mode == 0);
             Room.Navigation = mode == 0 ? Map : null;
-            var tests = new[] { new EnemySpawn(EnemyKind.Pursuer,-4,3),
-                new EnemySpawn(EnemyKind.Pursuer,4,3), new EnemySpawn(EnemyKind.Oracle,0,5) };
+            var tests = new[] { new EnemySpawn(EnemyKind.Pursuer,-GameData.Trial.meleeX,GameData.Trial.meleeZ),
+                new EnemySpawn(EnemyKind.Pursuer,GameData.Trial.meleeX,GameData.Trial.meleeZ), new EnemySpawn(EnemyKind.Oracle,0,GameData.Trial.rangedZ) };
             var request = new RoomRequest
             {
                 runId = "training", roomId = "hall-" + mode, settlementId = Guid.NewGuid().ToString("N"),
-                spawn = new Vector3(0,0,-3.6f), bounds = new Rect(-11,-7,22,14), weapon = weapon,
+                spawn = new Vector3(0,0,GameData.Trial.heroZ), bounds = new Rect(-11,-7,22,14), weapon = weapon,
                 enemies = tests
             };
             if (mode == 0)
@@ -117,7 +173,7 @@ namespace Apollo.Combat
             }
             if (mode == 1)
             {
-                request.enemies = new[] { new EnemySpawn(EnemyKind.TideKeeper,0,3.5f) };
+                request.enemies = new[] { new EnemySpawn(EnemyKind.TideKeeper,0,GameData.Trial.bossZ) };
                 request.bossId = "poseidon";
                 if (Returned && HarmonyEquipped) request.powers = new[] { Power.Harmony };
                 request.powerReturned = Returned;
@@ -129,12 +185,23 @@ namespace Apollo.Combat
                 for (int i = 0; i < 7; i++) request.pools[i] = Vector3.right * (i - 3) * 2;
             }
             Room.Begin(request);
-            if (mode==1) BuildCoast();
+            var audio=Room.Sound.Manager;
+            audio.Loop(mode switch { 1=>SoundId.MusicBoss,2=>SoundId.MusicWater,_=>SoundId.MusicRuins });
+            audio.Loop(mode switch { 1=>SoundId.SeaAmbience,2=>SoundId.WaterAmbience,_=>SoundId.RuinsAmbience });
+            if(switching) audio.Play(SoundId.UiSelect);
+            if (mode==1)
+            {
+                BuildCoast();
+                audio.Play(Returned?SoundId.VoiceBossReturn:SoundId.VoiceBossIntro);
+            }
             Room.AppliedKick=lastKick=Vector3.zero;
             lead=Vector3.zero;
             Room.view.transform.position = cameraOffset + (mode == 0 ? request.spawn : Vector3.zero);
             Room.Waiting = true;
             Outcome = "";
+#if UNITY_EDITOR || DEBUG
+            Room.Tools?.OnRestart();
+#endif
         }
 
         void BuildCoast()
@@ -163,6 +230,7 @@ namespace Apollo.Combat
 
         void OnResolved(CombatResult result)
         {
+            Room.Sound.Manager.Stop(AudioBus.Music,.5f);
             if (result.cleared && Mode == 1 && result.bossId == "poseidon" && Room.Duel != null && !Returned)
             {
                 Returned = HarmonyEquipped = true;
@@ -174,28 +242,29 @@ namespace Apollo.Combat
 
         void UseAltar()
         {
-            if (Vector3.Distance(Room.Player.transform.position, new Vector3(0,0,-5.8f)) < 1.85f)
+            if (Vector3.Distance(Room.Player.transform.position, new Vector3(0,0,-5.8f)) < GameData.Trial.altarRange)
                 Swap();
         }
         void Swap()
         {
             weapon = weapon == Weapon.Crescent ? Weapon.Lyre : Weapon.Crescent;
             Room.Player.Equip(weapon);
+            Room.Sound.Manager.Play(SoundId.Swap);
         }
 
         Vector3 lastKick,lead;
         void LateUpdate()
         {
             var cam = Room.view;
-            cam.orthographicSize = Mode == 0 ? Mathf.Max(9.4f, 11f / cam.aspect) : Mathf.Max(9.1f, 13.3f / cam.aspect);
+            cam.orthographicSize = Mode == 0 ? Mathf.Max(GameData.Trial.ruinsZoom, 11f / cam.aspect) : Mathf.Max(GameData.Trial.arenaZoom, 13.3f / cam.aspect);
             cam.transform.position-=lastKick;
             if (Mode == 0)
             {
-                var desired=Room.Player.Movement*.74f+Room.Player.Aim*.43f;
+                var desired=Room.Player.Movement*GameData.Trial.lead+Room.Player.Aim*GameData.Trial.aim;
                 if(Room.Waiting) desired=Vector3.zero;
                 if(!Room.Paused) lead=Vector3.Lerp(lead,desired,1-Mathf.Exp(-6*Time.deltaTime));
                 Vector3 target = cameraOffset + Room.Player.transform.position + lead;
-                cam.transform.position = Vector3.Lerp(cam.transform.position, target, 1 - Mathf.Exp(-10 * Time.deltaTime));
+                cam.transform.position = Vector3.Lerp(cam.transform.position, target, 1 - Mathf.Exp(-GameData.Trial.chase * Time.deltaTime));
             }
             else cam.transform.position=cameraOffset;
             Room.AppliedKick=lastKick=Room.Finished ? Vector3.zero : Room.CameraKick;
@@ -205,10 +274,22 @@ namespace Apollo.Combat
         public void ToggleMap()
         {
             Survey = !Survey;
-            Room.Paused = Survey;
+            RefreshPause();
+            Room.Sound.Manager.Play(Survey?SoundId.UiOpen:SoundId.UiBack);
+        }
+        internal void RefreshPause()
+        {
+            bool pause = Survey || TuningOpen;
+#if UNITY_EDITOR || DEBUG
+            pause |= Room.Tools is { Open:true } or { Hold:true };
+#endif
+            Room.Paused = pause;
         }
         void Update()
         {
+#if UNITY_EDITOR || DEBUG
+            if (Room.Tools?.HandleKeys()==true) return;
+#endif
             if(Input.GetKeyDown(KeyCode.F4)) ToggleTuning();
             if(TuningOpen) return;
             if (Mode == 0 && Input.GetKeyDown(KeyCode.N))
@@ -219,7 +300,14 @@ namespace Apollo.Combat
                 StartPractice(0);
             }
             if (Mode == 0 && Input.GetKeyDown(KeyCode.M) && !Room.Finished) ToggleMap();
-            if (Input.GetKeyDown(KeyCode.R)) StartPractice(Mode);
+            if (Input.GetKeyDown(KeyCode.R))
+            {
+#if UNITY_EDITOR || DEBUG
+                if(Room.Tools!=null) Room.Tools.Retry();
+                else
+#endif
+                StartPractice(Mode);
+            }
             if (Input.GetKeyDown(KeyCode.F1)) StartPractice(0);
             if (Input.GetKeyDown(KeyCode.F2)) StartPractice(1);
             if (Input.GetKeyDown(KeyCode.F3)) StartPractice(2);

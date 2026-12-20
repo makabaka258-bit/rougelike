@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using static Apollo.Combat.Blocks;
 
+using static Apollo.Combat.Balance;
+
 namespace Apollo.Combat
 {
     public sealed partial class PoseidonDuel
@@ -42,10 +44,10 @@ namespace Apollo.Combat
                 Mark(at+Vector3.up*(1+p*.6f),new Vector3(.72f,1.42f,.72f),Gold,45);
                 Arc(at,1+p,Gold);
             },true);
-            room.Sound.Play(Cue.Note);
+            Detail(Cue.Note);
         }
 
-        void Pillar(Vector3 at,float radius,float delay,bool gold=false,bool friendly=false)
+        void Pillar(Vector3 at,float radius,float delay,int damage,bool gold=false,bool friendly=false)
         {
             Color tint=friendly?Purple:gold?Gold:Ice;
             During(0,delay,p=>{
@@ -53,9 +55,9 @@ namespace Apollo.Combat
                 Arc(at,radius*p,gold||friendly?White:Sea);
             },gold);
             After(delay,()=>{
-                if(friendly) Friendly(x=>(x-at).magnitude<=radius,96,at);
-                else if((Hero-at).magnitude<=radius) Hurt(at,radius>2?13:8);
-                room.Sound.Play(Cue.Heavy);
+                if(friendly) Friendly(x=>(x-at).magnitude<=radius,GameData.Columns.replyDamage,at);
+                else if((Hero-at).magnitude<=radius) Hurt(at,damage);
+                Detail(Cue.Heavy);
                 During(0,.32f,p=>{
                     float h=3.5f*(1-p);
                     for(int i=0;i<8;i++)
@@ -67,24 +69,24 @@ namespace Apollo.Combat
 
         void Columns()
         {
-            var points=new Vector3[5];
-            for(int i=0;i<5;i++)
+            var points=new Vector3[GameData.Columns.count];
+            for(int i=0;i<GameData.Columns.count;i++)
             {
                 int j=i;
-                After(.4f*j,()=>{
+                After(GameData.Columns.interval*j,()=>{
                     points[j]=Hero;
-                    Pillar(points[j],j==4?2.2f:1.1f,.7f);
-                    if(j==4)
+                    Pillar(points[j],j==GameData.Columns.count-1?GameData.Columns.large:GameData.Columns.small,GameData.Columns.warning,j==GameData.Columns.count-1?GameData.Columns.heavy:GameData.Columns.hit);
+                    if(j==GameData.Columns.count-1)
                     {
                         Remember(()=>{
                             Phantom(points[0]);
-                            for(int k=0;k<5;k++)
+                            for(int k=0;k<GameData.Columns.count;k++)
                             {
                                 int index=k;
-                                After(.4f*k,()=>Pillar(points[index],index==4?2.2f:1.1f,.7f,true),true);
+                                After(GameData.Columns.interval*k,()=>Pillar(points[index],index==GameData.Columns.count-1?GameData.Columns.large:GameData.Columns.small,GameData.Columns.warning,index==GameData.Columns.count-1?GameData.Columns.heavy:GameData.Columns.hit,true),true);
                             }
                         });
-                        Offer("召回水柱",3.2f,()=>Pillar(Center,2.2f,.38f,false,true));
+                        Offer("召回水柱",GameData.Columns.reply,()=>Pillar(Center,GameData.Columns.large,GameData.Columns.replyWarn,0,false,true));
                     }
                 });
             }
@@ -93,20 +95,20 @@ namespace Apollo.Combat
         void Ripple(Vector3 from,float delay,float speed,bool gold=false,bool friendly=false)
         {
             bool hit=false;
-            float range=Mathf.Min(26,bounds.size.magnitude);
+            float range=Mathf.Min(GameData.Quake.range,bounds.size.magnitude);
             Color tint=gold?Gold:friendly?Purple:Ice;
             var struck=friendly?new HashSet<CombatEnemy>():null;
             During(0,delay,p=>Arc(from,1.7f-p,tint),gold);
-            After(delay,()=>room.Sound.Play(Cue.Heavy),gold);
+            After(delay,()=>Detail(Cue.Heavy),gold);
             During(delay,range/speed,p=>{
                 float r=p*range;
                 Arc(from,r,tint,.23f);
-                bool Crossed(Vector3 x)=>Mathf.Abs((x-from).magnitude-r)<.42f+speed*delta*.5f;
-                if(friendly) Friendly(Crossed,82,from,struck);
-                else if(!hit && Crossed(Hero)) { hit=true; Hurt(from,8); }
+                bool Crossed(Vector3 x)=>Mathf.Abs((x-from).magnitude-r)<GameData.Quake.width+speed*delta*.5f;
+                if(friendly) Friendly(Crossed,GameData.Quake.replyDamage,from,struck);
+                else if(!hit && Crossed(Hero)) { hit=true; Hurt(from,GameData.Quake.damage); }
             },gold);
         }
-        const float QuakeWindup=1.2f;
+        static float QuakeWindup=>GameData.Quake.startup;
         public float QuakeCharge { get; private set; }
 
         void Quake()
@@ -132,15 +134,15 @@ namespace Apollo.Combat
                             Line(tip,tip+Turn(Vector3.forward,yaw+s*35)*.55f,.11f,tint);
                     }
                 },gold);
-                After(QuakeWindup-.43f,()=>room.Sound.Play(Cue.Draw),gold);
-                After(QuakeWindup-.16f,()=>room.Sound.Play(Cue.Full),gold);
-                Ripple(at,QuakeWindup,10,gold);
-                Ripple(at,QuakeWindup+.7f,8,gold);
-                Ripple(at,QuakeWindup+1.6f,12,gold);
+                After(QuakeWindup-.43f,()=>Detail(Cue.Draw),gold);
+                After(QuakeWindup-.16f,()=>Detail(Cue.Full),gold);
+                Ripple(at,QuakeWindup,GameData.Quake.speed1,gold);
+                Ripple(at,QuakeWindup+GameData.Quake.second,GameData.Quake.speed2,gold);
+                Ripple(at,QuakeWindup+GameData.Quake.third,GameData.Quake.speed3,gold);
             }
             Cast(false);
             Remember(()=>{ Phantom(at); Cast(true); });
-            Offer("重奏震波",4.55f,()=>Ripple(Hero,.1f,14,false,true));
+            Offer("重奏震波",GameData.Quake.reply,()=>Ripple(Hero,.1f,GameData.Quake.replySpeed,false,true));
         }
 
         void WarnWall(TideRoute route,Color tint,float p)
@@ -178,16 +180,16 @@ namespace Apollo.Combat
                 if(right<hi) Line(route.Point(right,v),route.Point(hi,v),thick,c,h);
             }
             During(0,warning,p=>{ if(!reflected) WarnWall(route,tint,p); },gold);
-            After(warning,()=>{ if(!reflected) room.Sound.Play(gold?Cue.Note:Cue.Heavy); },gold);
+            After(warning,()=>{ if(!reflected) Detail(gold?Cue.Note:Cue.Heavy); },gold);
             During(warning,travel,p=>{
                 if(reflected) return;
                 reached=Mathf.Lerp(-route.extent,route.extent,p);
                 Front(reached,tint,.47f,.68f);
                 Front(reached-.45f,gold?White:Sea,.31f,.29f);
-                if(hit || Mathf.Abs(route.Along(Hero)-reached)>.55f || route.SafeLane(route.Lane(Hero))) return;
+                if(hit || Mathf.Abs(route.Along(Hero)-reached)>GameData.Wall.width || route.SafeLane(route.Lane(Hero))) return;
                 hit=true;
                 if(flood && OnPlatform(Hero)) return;
-                Hurt(route.Origin(Hero,-route.extent),gold?7:10);
+                Hurt(route.Origin(Hero,-route.extent),flood?GameData.Atlantis.waveDamage:gold?GameData.Wall.echoDamage:GameData.Wall.damage);
             },gold);
             if(!gold && !flood)
                 Offer("反推巨浪",warning+travel,()=>{
@@ -196,7 +198,7 @@ namespace Apollo.Combat
                     // reverse the current front and trace each target's own lane.
                     float anchor=reached+route.extent<.1f?route.extent:reached;
                     var struck=new HashSet<CombatEnemy>();
-                    During(0,(anchor+route.extent)/12,p=>{
+                    During(0,(anchor+route.extent)/GameData.Wall.backSpeed,p=>{
                         float v=Mathf.Lerp(anchor,-route.extent,p);
                         if(route.Front(v,out float lo,out float hi))
                             Line(route.Point(lo,v),route.Point(hi,v),.55f,Purple,.64f);
@@ -208,7 +210,7 @@ namespace Apollo.Combat
                             var path=at-route.Origin(at,anchor);
                             if(room.Blocked(at-path,path)) continue;
                             struck.Add(enemy);
-                            enemy.Damage(room.Player.ScaleDamage(110),-route.direction*1.4f,false,false,Contact.Music);
+                            enemy.Damage(room.Player.ScaleDamage(GameData.Wall.replyDamage),-route.direction*1.4f,false,false,Contact.Music,source:DamageSource.Counter);
                         }
                     });
                 });
@@ -224,18 +226,23 @@ namespace Apollo.Combat
         float CastWall()
         {
             var route=openingRoute ?? new TideRoute(bounds,Turn(Vector3.back,UnityEngine.Random.Range(0f,360f)),
-                Mathf.Min(bounds.width,bounds.height)*UnityEngine.Random.Range(.20f,.36f)*(UnityEngine.Random.value<.5f?-1:1));
+                Mathf.Min(bounds.width,bounds.height)*UnityEngine.Random.Range(GameData.Wall.gapMin,GameData.Wall.gapMax)*(UnityEngine.Random.value<.5f?-1:1));
             openingRoute=null;
-            const float warning=.85f;
-            float travel=route.extent*2/9;
+            float warning=GameData.Wall.warning;
+            float travel=route.extent*2/GameData.Wall.speed;
             Wall(route,warning,travel);
             if(Boss.HasEcho)
             {
-                After(.8f,()=>{ Boss.Echoes++; Caption="回响之潮"; Wall(route,warning,travel,true); });
+                After(GameData.Wall.echoDelay,()=>{
+                    Boss.Echoes++;
+                    Caption="回响之潮";
+                    room.Sound.Manager.Play(Audio.SoundId.SeaEcho);
+                    Wall(route,warning,travel,true);
+                });
                 Remember(()=>{ Phantom(route.Origin(route.Point(route.gap,0),-route.extent)); Wall(route,warning,travel,true); });
             }
             // Longer diagonal sweeps get enough time to leave the arena before the next move.
-            return warning+travel+(Boss.HasEcho?1.2f:.5f);
+            return warning+travel+(Boss.HasEcho?GameData.Wall.echoRest:GameData.Wall.rest);
         }
     }
 }

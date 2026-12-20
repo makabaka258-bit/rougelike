@@ -1,0 +1,32 @@
+﻿id,value,分组,参数
+Boss.hp,2400,波塞冬 · 基础,生命
+Boss.poise,110,波塞冬 · 基础,韧性
+Boss.guard,1.5,波塞冬 · 基础,破韧保护（秒）
+Boss.push,0.2,波塞冬 · 基础,击退倍率
+Boss.strainDelay,1.85,波塞冬 · 基础,断肢后韧性延迟
+Boss.strainStun,0.7,波塞冬 · 基础,断肢破韧眩晕（秒）
+Boss.reply,3,波塞冬 · 基础,反制冷却（秒）
+Boss.sever,60,波塞冬 · 基础,断肢削韧
+Boss.breakRest,1.7,波塞冬 · 基础,交响被打断后收招
+Boss.maxRepeat,2,波塞冬 · 基础,连续同招上限
+Boss.memory,3,波塞冬 · 基础,交响回放招数
+Boss.retry,0.12,波塞冬 · 基础,无可用招式重试间隔
+Phase1.above,80,选招权重 · 血量档 1,生命百分比大于
+Phase1.normal,80,选招权重 · 血量档 1,普通权重
+Phase1.strong,20,选招权重 · 血量档 1,强力权重
+Phase1.harmony,0,选招权重 · 血量档 1,琴律权重
+Phase2.above,60,选招权重 · 血量档 2,生命百分比大于
+Phase2.normal,65,选招权重 · 血量档 2,普通权重
+Phase2.strong,25,选招权重 · 血量档 2,强力权重
+Phase2.harmony,10,选招权重 · 血量档 2,琴律权重
+Phase3.above,40,选招权重 · 血量档 3,生命百分比大于
+Phase3.normal,50,选招权重 · 血量档 3,普通权重
+Phase3.strong,30,选招权重 · 血量档 3,强力权重
+Phase3.harmony,20,选招权重 · 血量档 3,琴律权重
+Phase4.above,20,选招权重 · 血量档 4,生命百分比大于
+Phase4.normal,40,选招权重 · 血量档 4,普通权重
+Phase4.strong,35,选招权重 · 血量档 4,强力权重
+Phase4.harmony,25,选招权重 · 血量档 4,琴律权重
+Phase5.normal,30,选招权重 · 血量档 5,普通权重
+Phase5.strong,40,选招权重 · 血量档 5,强力权重
+Phase5.harmony,30,选招权重 · 血量档 5,琴律权重

@@ -1,0 +1,33 @@
+﻿id,value,分组,参数
+Foes.poise,38,敌人 · 通用,普通韧性上限
+Foes.poisePerSec,42,敌人 · 通用,韧性每秒恢复
+Foes.poiseDelay,0.82,敌人 · 通用,韧性恢复延迟（秒）
+Foes.spawnDelay,0.56,敌人 · 通用,出生恢复（秒）
+Foes.interrupt,26,敌人 · 通用,强打断伤害
+Foes.guard,0.65,敌人 · 通用,破韧保护（秒）
+Foes.brokenStun,0.28,敌人 · 通用,破韧硬直（秒）
+Foes.interruptStun,0.19,敌人 · 通用,打断硬直（秒）
+Foes.stun,0.065,敌人 · 通用,轻硬直（秒）
+Foes.guardLight,0.16,敌人 · 通用,轻击保护（秒）
+Foes.alert,10.5,敌人 · 通用,遗迹警戒距离
+Foes.separation,1.48,敌人 · 通用,分散间距
+Foes.interruptRecovery,0.35,敌人 · 通用,被打断后恢复
+Foes.maxAttackers,2,敌人 · 通用,同时起手上限
+Foes.spacing,0.155,敌人 · 通用,错峰时间（秒）
+Pursuer.walkSpeed,2.3,近战追击者,移动速度
+Pursuer.windup,0.48,近战追击者,起手预警（秒）
+Pursuer.hit,13,近战追击者,伤害
+Pursuer.hp,64,近战追击者,生命
+Pursuer.reach,1.78,近战追击者,半径
+Pursuer.recovery,0.85,近战追击者,招后恢复（秒）
+Pursuer.approach,0.76,近战追击者,进入攻击距离倍率
+Pursuer.minDot,0.12,近战追击者,攻击扇形半角余弦
+Oracle.hp,48,远程敌人,生命
+Oracle.range,8,远程敌人,起手距离
+Oracle.recovery,1.66,远程敌人,招后恢复（秒）
+Oracle.speed,7,远程敌人,弹速
+Oracle.hit,12,远程敌人,伤害
+Oracle.windup,0.48,远程敌人,起手预警（秒）
+Oracle.walkSpeed,2.3,远程敌人,移动速度
+Oracle.width,0.16,远程敌人,弹体宽度
+Oracle.guide,10,远程敌人,瞄准线长度

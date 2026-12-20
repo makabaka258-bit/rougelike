@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using static Apollo.Combat.Blocks;
 
+using static Apollo.Combat.Balance;
+
 namespace Apollo.Combat
 {
     public sealed partial class CombatRoom : MonoBehaviour
@@ -22,9 +24,21 @@ namespace Apollo.Combat
         public RoomRequest Current { get; private set; }
         public PoseidonDuel Duel { get; private set; }
         public TrainingMap Navigation { get; set; }
-        public bool Paused { get; set; }
+        bool paused;
+        public bool Paused
+        {
+            get=>paused;
+            set
+            {
+                paused=value;
+                if(Sound && Sound.Manager) Sound.Manager.PauseWorld(value);
+            }
+        }
         public bool Waiting { get; set; }
         public bool WaitForRelease { get; set; }
+#if UNITY_EDITOR || DEBUG
+        public TrainingTools Tools { get; internal set; }
+#endif
         readonly List<CombatEnemy> enemies = new();
         Transform actors;
         public ICombatInput InputSource { get; set; } = new MouseCombatInput();
@@ -50,12 +64,17 @@ namespace Apollo.Combat
                 Destroy(actors.gameObject);
             }
             Current = request;
+            Elapsed = 0;
+#if UNITY_EDITOR || DEBUG
+            Tools?.BeginReview();
+#endif
             Finished = Paused = Waiting = false;
             enemies.Clear();
             shots.Clear();
             shakeTime=attackSpacing=0;
             if(!Sound) Sound=gameObject.AddComponent<CombatSound>();
             Sound.Setup(view,Tuning);
+            Sound.Manager.ResetEncounter();
             Array.Clear(cooldown, 0, 3);
             actors = Group(transform, "Encounter", Vector3.zero);
             Player = Instantiate(playerPrefab, request.spawn, Quaternion.identity, actors);
@@ -104,7 +123,15 @@ namespace Apollo.Combat
             // Undo only the screen shake when projecting mouse aim onto the ground.
             if(InputSource is MouseCombatInput && Mathf.Abs(view.transform.forward.y)>.001f)
                 frame.aim-=Flat(AppliedKick-view.transform.forward*(AppliedKick.y/view.transform.forward.y));
-            Simulate(Time.deltaTime,frame);
+            float dt=Time.deltaTime;
+#if UNITY_EDITOR || DEBUG
+            if(Tools!=null)
+            {
+                if(Input.GetKeyDown(KeyCode.F5) || Input.GetKeyDown(KeyCode.F7) || Input.GetKeyDown(KeyCode.F8)) return;
+                dt*=Tools.Speed;
+            }
+#endif
+            Simulate(dt,frame);
         }
 
         public void Simulate(float elapsed,CombatInput input)
@@ -123,6 +150,9 @@ namespace Apollo.Combat
                 Waiting=false;
             }
             Player.TickBuff(elapsed);
+#if UNITY_EDITOR || DEBUG
+            if(Tools?.NoCooldown==true) Tools.RefreshSkills();
+#endif
             shakeTime=Mathf.Max(0,shakeTime-elapsed);
             float dt=Mathf.Min(elapsed,.05f);
             if(input.swap && Player.Phase==AttackPhase.Ready) SwapRequested?.Invoke();
@@ -139,11 +169,20 @@ namespace Apollo.Combat
         public void Advance(float dt)
         {
             if (Finished) return;
+#if UNITY_EDITOR || DEBUG
+            if(Tools!=null) Tools.Seconds+=dt;
+#endif
+            Elapsed+=dt;
             attackSpacing-=dt;
             Navigation?.RouteTo(Player.transform.position);
             TickWater(dt);
-            Duel?.Tick(dt);
-            foreach (var e in enemies) e.Tick(dt);
+#if UNITY_EDITOR || DEBUG
+            if(Tools?.Freeze!=true && !(Tools?.Drill>=0))
+#endif
+            {
+                Duel?.Tick(dt);
+                foreach (var e in enemies) e.Tick(dt);
+            }
             TickShots(dt);
             ResolveIfDone();
         }
@@ -154,6 +193,11 @@ namespace Apollo.Combat
             if (Duel != null && (Duel.Boss.Life == 0 || Player.Life == 0)) Duel.Clear();
             if (Player.Life > 0 && enemies.Exists(e => e.Life > 0)) return;
             Finished = true;
+            Sound.Manager.Play(Player.Life>0 ? Audio.SoundId.Victory : Audio.SoundId.Defeat);
+            var voice=Player.Life==0 ? Audio.SoundId.VoiceDeath :
+                Duel!=null && Sound.Manager.Has(Audio.SoundId.VoiceBossDeath) ?
+                Audio.SoundId.VoiceBossDeath : Audio.SoundId.VoiceVictory;
+            Sound.Manager.Play(voice);
             Resolved?.Invoke(new CombatResult(Current, Player.Life));
         }
 
@@ -167,7 +211,7 @@ namespace Apollo.Combat
             foreach (var e in enemies)
             {
                 var v = Flat(e.transform.position - p);
-                if (v.magnitude <= reach && !Blocked(p, v)) e.Damage(damage, v.normalized * 1.25f,false,false,Contact.Finisher);
+                if (v.magnitude <= reach && !Blocked(p, v)) e.Damage(damage, v.normalized * GameData.Lyre.push,false,false,Contact.Finisher,Player.LastAttack);
             }
         }
 
@@ -177,6 +221,7 @@ namespace Apollo.Combat
             public Vector3 velocity;
             public float time, width;
             public bool hostile, homing;
+            public AttackStamp attack;
             public float trail;
             public CombatEnemy target;
             public HashSet<CombatEnemy> pierced;
@@ -186,16 +231,17 @@ namespace Apollo.Combat
 
         public void Shoot(Vector3 from, Vector3 aim, float power, bool hostile)
         {
-            AddShot(from, aim, hostile, hostile ? Rose : Gold, .16f, hostile ? 7 : 18 + power * 8,
-                    hostile ? 12 : 19 + Mathf.RoundToInt(power * 38));
+            AddShot(from, aim, hostile, hostile ? Rose : Gold, GameData.Oracle.width, hostile ? GameData.Oracle.speed : GameData.Projectiles.speed + power * GameData.Projectiles.speedBonus,
+                    hostile ? GameData.Oracle.hit : GameData.Projectiles.shot + Mathf.RoundToInt(power * GameData.Projectiles.power));
         }
         public void Wave(Vector3 from, Vector3 aim, bool echo)
         {
-            AddShot(from, aim, true, echo ? Purple : Ice, 3.6f, 8.6f, 17);
+            AddShot(from, aim, true, echo ? Purple : Ice, GameData.Projectiles.waveWidth, GameData.Projectiles.waveSpeed, GameData.Projectiles.waveDamage);
         }
         public void Arrow(Vector3 origin,Vector3 direction,int damage,bool giant)
         {
-            var shot=AddShot(origin,direction,false,giant?Ice:Gold,giant?.84f:.16f,giant?24:21,damage);
+            var shot=AddShot(origin,direction,false,giant?Ice:Gold,giant?GameData.SunBow.giantWidth:GameData.SunBow.width,giant?GameData.SunBow.giantSpeed:GameData.SunBow.speed,damage);
+            shot.attack=Player.LastAttack;
             if(!giant) return;
             shot.pierced=new HashSet<CombatEnemy>();
             shot.art.localScale=new Vector3(.47f,.43f,2.45f);
@@ -204,7 +250,8 @@ namespace Apollo.Combat
 
         public void Melody(Vector3 origin,CombatEnemy target,int damage)
         {
-            var shot=AddShot(origin,Flat(target.transform.position-origin).normalized,false,Purple,.28f,14,damage);
+            var shot=AddShot(origin,Flat(target.transform.position-origin).normalized,false,Purple,GameData.Lyre.width,GameData.Lyre.speed,damage);
+            shot.attack=Player.LastAttack;
             shot.homing=true;
             shot.target=target;
             shot.art.localScale=Vector3.one*.38f;
@@ -215,7 +262,7 @@ namespace Apollo.Combat
             var art = Box(actors, stone, color, Vector3.zero, new Vector3(width,.21f,width > 1 ? .35f : .8f));
             art.position = from + Vector3.up * .68f;
             art.rotation = Quaternion.LookRotation(aim);
-            var shot=new Shot { art=art,hostile=hostile,velocity=aim*speed,time=2.7f,width=width,damage=damage };
+            var shot=new Shot { art=art,hostile=hostile,velocity=aim*speed,time=GameData.Projectiles.lifetime,width=width,damage=damage };
             shots.Add(shot);
             return shot;
         }
@@ -234,7 +281,7 @@ namespace Apollo.Combat
                         continue;
                     }
                     var heading=Flat(s.target.transform.position-s.art.position);
-                    if(heading.sqrMagnitude>.0001f) s.velocity=heading.normalized*14;
+                    if(heading.sqrMagnitude>.0001f) s.velocity=heading.normalized*GameData.Lyre.speed;
                 }
                 if ((s.homing || s.pierced!=null) && (s.trail-=dt)<=0)
                 {
@@ -261,7 +308,7 @@ namespace Apollo.Combat
                 }
                 if (s.hostile)
                 {
-                    if (Touches(Player.transform.position, .44f))
+                    if (Touches(Player.transform.position, GameData.Projectiles.hero))
                     {
                         if (s.width <= 1 || !IsSafe(Player.transform.position)) Player.Hit(s.damage,dir);
                         spent = true;
@@ -273,11 +320,11 @@ namespace Apollo.Combat
                     float closest = float.MaxValue;
                     foreach (var e in enemies)
                     {
-                        if (!e.Targetable || !Touches(e.transform.position, e.Boss ? .7f : .48f)) continue;
+                        if (!e.Targetable || !Touches(e.transform.position, e.Boss ? GameData.Projectiles.boss : GameData.Projectiles.enemy)) continue;
                         if(s.homing && e!=s.target) continue;
                         if(s.pierced!=null)
                         {
-                            if(s.pierced.Add(e)) e.Damage(s.damage,dir*.82f,false,true,Contact.Piercer);
+                            if(s.pierced.Add(e)) e.Damage(s.damage,dir*GameData.SunBow.piercePush,false,true,Contact.Piercer,s.attack);
                             continue;
                         }
                         float d = (e.transform.position - start).sqrMagnitude;
@@ -285,7 +332,7 @@ namespace Apollo.Combat
                     }
                     if (first)
                     {
-                        first.Damage(s.damage, dir * .22f, false, !s.homing,s.homing?Contact.Music:Contact.Arrow);
+                        first.Damage(s.damage, dir * GameData.Projectiles.push, false, !s.homing,s.homing?Contact.Music:Contact.Arrow,s.attack);
                         spent = true;
                     }
                 }

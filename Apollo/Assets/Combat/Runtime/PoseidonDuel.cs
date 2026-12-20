@@ -3,9 +3,12 @@ using System.Collections.Generic;
 using UnityEngine;
 using static Apollo.Combat.Blocks;
 
+using static Apollo.Combat.Balance;
+
 namespace Apollo.Combat
 {
     // All timing follows CombatRoom.Advance. No coroutines survive a pause or a room reset.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public sealed partial class PoseidonDuel
     {
         public enum Move { Wall, Rush, Combo, Quake, Vortex, Columns, Beast, Atlantis, Strings, Symphony,
@@ -54,7 +57,7 @@ namespace Apollo.Combat
         void Remember(Action replay)
         {
             if (!Boss.HasEcho) return;
-            if (history.Count == 3) history.Dequeue();
+            if (history.Count == GameData.Boss.memory) history.Dequeue();
             history.Enqueue(replay);
         }
         void Offer(string name, float duration, Action action)
@@ -69,9 +72,11 @@ namespace Apollo.Combat
             if (ended || Boss.HasEcho || Answer=="" || Cooldown>0) return false;
             var act=response;
             response=null;
-            readyAt=clock+3;
-            room.Sound.Play(Cue.Note);
+            readyAt=clock+GameData.Boss.reply;
+            if(room.Sound.Manager.Has(Audio.SoundId.Reply)) room.Sound.Manager.Play(Audio.SoundId.Reply);
+            else room.Sound.Play(Cue.Note);
             room.Ring(Hero,1.2f,Purple);
+            room.Report(CombatEventKind.Counter,power:Power.Harmony);
             act();
             return true;
         }
@@ -83,12 +88,12 @@ namespace Apollo.Combat
             clock+=dt;
             used=0;
             if(room.Player.Dashing) rootUntil=0;
-            closeTime=(Hero-Center).sqrMagnitude<=3.5f*3.5f ? closeTime+dt : 0;
+            closeTime=(Hero-Center).sqrMagnitude<=GameData.Spin.max*GameData.Spin.max ? closeTime+dt : 0;
             if (clock>=next && !Boss.Staggered)
             {
                 var chosen=Draw();
                 if(chosen.HasValue) StartMove(chosen.Value);
-                else next=clock+.12f;
+                else next=clock+GameData.Boss.retry;
             }
             // Run in insertion order so the final tracking sample precedes the locked strike.
             for (int i=0;i<beats.Count;)
@@ -104,7 +109,18 @@ namespace Apollo.Combat
             visible=used;
         }
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || DEBUG
+        internal static string MoveLabel(Move move) => rules[(int)move].name;
+        internal void ResetReply() => readyAt=clock;
+        internal void SeedConcert()
+        {
+            // A fresh trial has no history. Only queue phantom patterns, never cast their originals.
+            var at=Center;
+            var target=Hero;
+            Remember(()=>{ Phantom(at); Pillar(target,GameData.Columns.large,GameData.Columns.warning,GameData.Columns.heavy,true); });
+            Remember(()=>{ Phantom(at); Ripple(at,.85f,GameData.Quake.speed1,true); });
+            Remember(()=>{ Phantom(at); Swing(at,(target-at).normalized,180,4,.65f,false,true); });
+        }
         // Isolate one pattern for Play Mode checks without changing the shipping input map.
         public void Preview(Move move)
         {
@@ -117,11 +133,17 @@ namespace Apollo.Combat
             StartMove(move);
         }
 #endif
+        void Detail(Cue cue)
+        {
+            if(!room.Sound.Manager.Has(Audio.SoundId.SeaWall+(int)CurrentMove))
+                room.Sound.PlaySynthetic(cue);
+        }
+
         void StartMove(Move move)
         {
             concert=false;
             RecordCast(move);
-            room.Sound.Play(Cue.Warn);
+            room.Sound.PoseidonAction(move);
             Face(Hero-Center);
             float duration;
             switch(move)
@@ -131,55 +153,55 @@ namespace Apollo.Combat
                     duration=CastWall(); break;
                 case Move.Combo:
                     Hint="绕到背后，留一次闪避躲重砸";
-                    Combo(); duration=3.85f; break;
+                    Combo(); duration=GameData.Combo.duration; break;
                 case Move.Rush:
                     Hint="方向锁定后侧闪，诱使他撞墙";
-                    Rush(); duration=2.6f; break;
+                    Rush(); duration=GameData.Rush.duration; break;
                 case Move.Quake:
                     Hint="三圈变速震波，石柱后安全";
-                    Quake(); duration=4.6f; break;
+                    Quake(); duration=GameData.Quake.duration; break;
                 case Move.Vortex:
                     Hint="闪出涡心，小心接下来的突刺";
-                    Whirlpool(); After(2.25f,Rush); duration=6.25f; break;
+                    Whirlpool(); After(GameData.Vortex.followUp,Rush); duration=GameData.Vortex.duration; break;
                 case Move.Columns:
-                    Hint="持续移动，第五道水柱范围翻倍";
-                    Columns(); duration=3.25f; break;
+                    Hint="持续移动，最后一道水柱范围更大";
+                    Columns(); duration=GameData.Columns.duration; break;
                 case Move.Beast:
                     Hint="击破触手削韧，闪避可挣脱束缚";
-                    Summon(); duration=4.1f; break;
+                    Summon(); duration=GameData.Beast.duration; break;
                 case Move.Atlantis:
                     Hint="登上青色石台，再避开落点";
-                    Atlantis(); restFrom=clock+5.5f; duration=7.2f; break;
+                    Atlantis(); restFrom=clock+GameData.Atlantis.rest; duration=GameData.Atlantis.duration; break;
                 case Move.Strings:
                     Hint="金弦依次震响，侧移离开亮线";
-                    Strings(); duration=3.4f; break;
+                    Strings(); duration=GameData.Strings.duration; break;
                 case Move.Spin:
                     Hint="远离回旋范围，或迎着水刃闪避";
-                    Spin(); duration=1.48f; break;
+                    Spin(); duration=GameData.Spin.duration; break;
                 case Move.Blades:
                     Hint="三道飞刃，找空隙或躲到柱后";
-                    Blades(); duration=2.25f; break;
+                    Blades(); duration=GameData.Blades.duration; break;
                 case Move.Surf:
                     Hint="踏浪绕侧，留意横扫和水迹";
-                    Surf(); duration=2.05f; break;
+                    Surf(); duration=GameData.Surf.duration; break;
                 case Move.Undertow:
                     Hint="横移离开逆流，被拉近后闪避横扫";
-                    Undertow(); duration=2.35f; break;
+                    Undertow(); duration=GameData.Undertow.duration; break;
                 case Move.Coral:
                     Hint="绕开珊瑚，击碎或用它挡浪";
-                    Coral(); duration=1.85f; break;
+                    Coral(); duration=GameData.Coral.duration; break;
                 case Move.Dive:
                     Hint="追踪水纹，落点锁定后闪出圆圈";
-                    Dive(); duration=3.05f; break;
+                    Dive(); duration=GameData.Dive.duration; break;
                 case Move.Bubbles:
                     Hint="击破泡沫，避免接触减速";
-                    Bubbles(); duration=1.85f; break;
+                    Bubbles(); duration=GameData.Bubbles.duration; break;
                 case Move.Symphony:
-                    Hint="幻影重奏前三招，破韧打断";
+                    Hint="幻影重奏旧招，破韧打断";
                     concert=true;
                     int n=0;
-                    foreach(var play in history) After(.75f+1.08f*n++,play,true);
-                    restFrom=clock+7.95f; duration=9.65f; break;
+                    foreach(var play in history) After(GameData.Symphony.start+GameData.Symphony.gap*n++,play,true);
+                    restFrom=clock+GameData.Symphony.rest; duration=GameData.Symphony.duration; break;
                 default: throw new ArgumentOutOfRangeException(nameof(move));
             }
             next=clock+duration;
@@ -195,10 +217,10 @@ namespace Apollo.Combat
             Caption="交响中断";
             Hint="破韧成功，趁机反击";
             restFrom=clock;
-            next=clock+1.7f;
+            next=clock+GameData.Boss.breakRest;
         }
 
-        internal void Sever() { if(Boss.Life>0) Boss.Strain(60); }
+        internal void Sever() { if(Boss.Life>0) Boss.Strain(GameData.Boss.sever); }
 
         internal void Clear()
         {
@@ -238,7 +260,7 @@ namespace Apollo.Combat
             {
                 var v=Flat(e.transform.position)-origin;
                 if(e.Life<=0 || !inArea(origin+v) || room.Blocked(origin,v) || (struck!=null && !struck.Add(e))) continue;
-                e.Damage(room.Player.ScaleDamage(damage),v.normalized*1.4f,false,false,Contact.Music);
+                e.Damage(room.Player.ScaleDamage(damage),v.normalized*1.4f,false,false,Contact.Music,source:DamageSource.Counter);
             }
         }
     }

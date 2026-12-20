@@ -1323,7 +1323,6 @@ MonoBehaviour:
   - {fileID: 5910510273299965229}
   - {fileID: 4813561489447109683}
   - {fileID: 1193329675645926780}
-  speed: 5.9
 --- !u!1 &3893726107330920964
 GameObject:
   m_ObjectHideFlags: 0

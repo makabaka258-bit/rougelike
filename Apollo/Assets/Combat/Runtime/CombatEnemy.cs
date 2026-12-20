@@ -1,6 +1,8 @@
 using UnityEngine;
 using static Apollo.Combat.Blocks;
 
+using static Apollo.Combat.Balance;
+
 namespace Apollo.Combat
 {
     [RequireComponent(typeof(CharacterController))]
@@ -8,11 +10,15 @@ namespace Apollo.Combat
     {
         public EnemyKind Kind { get; private set; }
         public int Life { get; private set; }
+#if UNITY_EDITOR || DEBUG
+        internal void SetTestHealth(int value) => Life=Mathf.Clamp(value,1,MaxLife);
+#endif
         public int MaxLife { get; private set; }
         public bool Marked => mark > 0;
         public bool WindingUp => windup > 0;
         public bool Staggered => stagger > 0;
-        public float Warning => WindingUp ? 1 - windup / .48f : 0;
+        float AttackDelay => Kind==EnemyKind.Oracle ? GameData.Oracle.windup : GameData.Pursuer.windup;
+        public float Warning => WindingUp ? 1 - windup / AttackDelay : 0;
         public bool HasEcho { get; private set; }
         public int Echoes { get; internal set; }
         public bool Tentacle => Kind == EnemyKind.Tentacle;
@@ -34,7 +40,7 @@ namespace Apollo.Combat
         bool alerted;
         float stop,poise,guard,poiseDelay,lift;
         Transform shell;
-        public float Poise => poise/(Boss?110f:38f);
+        public float Poise => poise/(Boss?GameData.Boss.poise:GameData.Foes.poise);
         public bool Broken => lift>0;
         public float LocalStop => stop;
 
@@ -44,8 +50,8 @@ namespace Apollo.Combat
             Kind = kind;
             motor = GetComponent<CharacterController>();
             HasEcho = Boss && !returned;
-            MaxLife = Life = Boss ? 2400 : Kind==EnemyKind.Coral ? 32 : Kind==EnemyKind.Bubble ? 1 : Tentacle ? 45 : Kind == EnemyKind.Oracle ? 48 : 64;
-            recovery = .56f;
+            MaxLife = Life = Boss ? GameData.Boss.hp : Kind==EnemyKind.Coral ? GameData.Coral.hp : Kind==EnemyKind.Bubble ? GameData.Bubbles.hp : Tentacle ? GameData.Beast.hp : Kind == EnemyKind.Oracle ? GameData.Oracle.hp : GameData.Pursuer.hp;
+            recovery = GameData.Foes.spawnDelay;
             float k = Boss ? 1.65f : 1;
             motor.radius = .4f * k;
             motor.height = 1.6f * k;
@@ -59,7 +65,7 @@ namespace Apollo.Combat
             Box(root, room.stone, Hex("101326"), Vector3.up * .04f, new Vector3(1,.05f,1), 45);
             if (Kind==EnemyKind.Coral)
             {
-                motor.radius=.56f;
+                motor.radius=GameData.Coral.collision;
                 color=Hex("DE5C79");
                 core=Box(root,room.stone,color,Vector3.up*.74f,new Vector3(.37f,1.5f,.4f),45);
                 for(int i=-1;i<=1;i+=2)
@@ -138,29 +144,37 @@ namespace Apollo.Combat
         internal void Strain(float amount)
         {
             poise+=amount;
-            poiseDelay=1.85f;
+            poiseDelay=GameData.Boss.strainDelay;
             if(Poise<1) return;
             poise=0;
-            guard=1.5f;
+            guard=GameData.Boss.guard;
             lift=.28f;
-            Stun(.7f);
+            Stun(GameData.Boss.strainStun);
             room.Duel?.Break();
+            room.Sound.Manager.Play(Audio.SoundId.Break);
             room.Ring(transform.position,1.4f,Gold);
         }
 
-        public void Damage(int damage, Vector3 push, bool applyMark = false, bool arrow = false, Contact contact=Contact.Light)
+        public void Damage(int damage, Vector3 push, bool applyMark = false, bool arrow = false, Contact contact=Contact.Light, AttackStamp attack=default, DamageSource source=DamageSource.Other)
         {
-            if (!Targetable) return;
+            if (!Targetable || room.Finished || !gameObject.activeInHierarchy || damage<0) return;
             alerted = true;
             if (arrow && Marked)
             {
                 mark = 0;
-                damage += room.Player.ScaleDamage(36);
+                damage += room.Player.ScaleDamage(GameData.Mark.bonus);
                 room.Ring(transform.position, 1.3f, Ice);
             }
-            if (applyMark) mark = 4;
-            if (!Fixed) shove += push * (Boss ? .2f : 1);
-            Life = Mathf.Max(0, Life - damage);
+            if (applyMark) mark = GameData.Mark.time;
+            if (!Fixed) shove += push * (Boss ? GameData.Boss.push : 1);
+            int lost = Mathf.Min(Life,damage);
+            Life -= lost;
+            if (lost > 0)
+            {
+                if (attack.id > 0) source = DamageSource.Weapon;
+                room.Report(CombatEventKind.Hit,attack,source,this,lost);
+                if (Life == 0) room.Report(CombatEventKind.Kill,attack,source,this);
+            }
             flash = .1f;
             if (damage > 0)
             {
@@ -168,26 +182,27 @@ namespace Apollo.Combat
                 if(contact!=Contact.Hazard && guard<=0)
                 {
                     poise+=damage;
-                    poiseDelay=.82f;
+                    poiseDelay=GameData.Foes.poiseDelay;
                     bool broken=Poise>=1;
-                    bool interrupt=broken || (!Boss && damage>=26);
+                    bool interrupt=broken || (!Boss && damage>=GameData.Foes.interrupt);
                     if(broken)
                     {
                         poise=0;
-                        guard=Boss?1.5f:.65f;
+                        guard=Boss?GameData.Boss.guard:GameData.Foes.guard;
                         lift=.28f;
+                        room.Sound.Manager.Play(Audio.SoundId.Break);
                         if(Boss) room.Duel?.Break();
                         room.Ring(transform.position,Boss?1.4f:.76f,Gold);
                     }
                     if(!Boss || broken)
                     {
-                        Stun(broken?.28f:interrupt?.19f:.065f);
-                        if(!broken && !interrupt) guard=.16f;
+                        Stun(broken?GameData.Foes.brokenStun:interrupt?GameData.Foes.interruptStun:GameData.Foes.stun);
+                        if(!broken && !interrupt) guard=GameData.Foes.guardLight;
                     }
                     if(WindingUp && interrupt)
                     {
                         windup=0;
-                        recovery=.35f;
+                        recovery=GameData.Foes.interruptRecovery;
                         ClearWarning();
                     }
                 }
@@ -208,7 +223,7 @@ namespace Apollo.Combat
             stop-=frozen;
             dt-=frozen;
             guard-=dt;
-            if((poiseDelay-=dt)<0) poise=Mathf.Max(0,poise-dt*42);
+            if((poiseDelay-=dt)<0) poise=Mathf.Max(0,poise-dt*GameData.Foes.poisePerSec);
             lift=Mathf.Max(0,lift-dt);
             shell.localPosition=Vector3.up*(Mathf.Sin(Mathf.PI*lift/.28f)*(Boss?.12f:.46f)
                 + (Boss ? room.Duel.Leap : 0));
@@ -222,7 +237,7 @@ namespace Apollo.Combat
             if(dt<=0) return;
             Vector3 delta = Flat(room.Player.transform.position - transform.position);
             float dist = delta.magnitude;
-            if (room.Navigation != null && !alerted && dist > 10.5f) return;
+            if (room.Navigation != null && !alerted && dist > GameData.Foes.alert) return;
             alerted = true;
             if (shove.sqrMagnitude > .0001f)
             {
@@ -241,17 +256,17 @@ namespace Apollo.Combat
                 windup -= dt;
                 if (warning)
                 {
-                    float progress = Mathf.Clamp01(1 - windup / .48f);
+                    float progress = Mathf.Clamp01(1 - windup / AttackDelay);
                     fill.localScale = new Vector3(progress,1,progress);
                 }
                 if (windup <= 0)
                 {
                     ClearWarning();
                     if (Kind == EnemyKind.Oracle) room.Shoot(transform.position, aim, 0, true);
-                    else if (dist <= Reach && Vector3.Dot(delta.normalized, aim) > .12f
+                    else if (dist <= Reach && Vector3.Dot(delta.normalized, aim) > GameData.Pursuer.minDot
                              && !room.Blocked(transform.position, delta))
-                        room.Player.Hit(13,delta.normalized);
-                    recovery = Kind == EnemyKind.Oracle ? 1.66f : .85f;
+                        room.Player.Hit(GameData.Pursuer.hit,delta.normalized);
+                    recovery = Kind == EnemyKind.Oracle ? GameData.Oracle.recovery : GameData.Pursuer.recovery;
                 }
                 return;
             }
@@ -260,7 +275,7 @@ namespace Apollo.Combat
             bool ranged = Kind == EnemyKind.Oracle;
             var direction = delta.normalized;
             bool blocked = room.Blocked(transform.position, delta);
-            if (dist > (ranged ? 8 : Reach * .76f) || blocked)
+            if (dist > (ranged ? GameData.Oracle.range : Reach * GameData.Pursuer.approach) || blocked)
             {
                 if ((blocked && room.Navigation != null) || Physics.SphereCast(transform.position + Vector3.up * .75f, motor.radius * .87f,
                         direction, out _, .78f, CombatRoom.Walls))
@@ -272,16 +287,16 @@ namespace Apollo.Combat
                     if(other==this || other.Life<=0) continue;
                     var apart=Flat(transform.position-other.transform.position);
                     float gap=apart.magnitude;
-                    if(gap>0 && gap<1.48f) separation+=apart/gap*(1.48f-gap);
+                    if(gap>0 && gap<GameData.Foes.separation) separation+=apart/gap*(GameData.Foes.separation-gap);
                 }
                 direction=(direction+Vector3.ClampMagnitude(separation,.65f)).normalized;
-                motor.Move(direction * (dt * 2.3f));
+                motor.Move(direction * (dt * (ranged?GameData.Oracle.walkSpeed:GameData.Pursuer.walkSpeed)));
                 room.Constrain(transform, motor.radius);
             }
             else if (recovery <= 0 && room.CanStartAttack(this))
             {
                 aim = direction;
-                windup = .48f;
+                windup = AttackDelay;
                 room.Sound.Play(Cue.Warn);
                 Telegraph(ranged);
             }
@@ -300,13 +315,14 @@ namespace Apollo.Combat
             fill.localScale = Vector3.zero;
             if (ranged)
             {
-                float width = .32f;
+                float width = GameData.Oracle.width*2;
+                float length = GameData.Oracle.guide;
                 for (int i=-1;i<=1;i+=2)
-                    Box(warning,room.stone,Rose,new Vector3(i*width*.5f,0,5),new Vector3(.055f,.04f,10));
-                Box(fill,room.stone,Gold,Vector3.forward*5,new Vector3(.09f,.05f,10));
+                    Box(warning,room.stone,Rose,new Vector3(i*width*.5f,0,length*.5f),new Vector3(.055f,.04f,length));
+                Box(fill,room.stone,Gold,Vector3.forward*(length*.5f),new Vector3(.09f,.05f,length));
                 return;
             }
-            int arc = 166;
+            float arc=2*Mathf.Acos(GameData.Pursuer.minDot)*Mathf.Rad2Deg;
             for(int i=0; i<=arc; i+=10)
             {
                 float a = i - arc*.5f;
@@ -315,6 +331,6 @@ namespace Apollo.Combat
                 Box(fill,room.stone,Gold,point,new Vector3(Reach*.12f,.055f,.06f),a);
             }
         }
-        float Reach => 1.78f;
+        float Reach => GameData.Pursuer.reach;
     }
 }

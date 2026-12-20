@@ -1,6 +1,8 @@
 using UnityEngine;
 using static Apollo.Combat.Blocks;
 
+using static Apollo.Combat.Balance;
+
 namespace Apollo.Combat
 {
     [RequireComponent(typeof(TrainingHall))]
@@ -68,7 +70,11 @@ namespace Apollo.Combat
         void OnGUI()
         {
             if (!hall.Room || !hall.Room.Player) return;
-            if(!hall.TuningOpen && Event.current.type!=EventType.Repaint) return;
+            bool debugOpen=false;
+#if UNITY_EDITOR || DEBUG
+            debugOpen=hall.Room.Tools?.Open==true;
+#endif
+            if(!hall.TuningOpen && !debugOpen && Event.current.type!=EventType.Repaint) return;
             text ??= new GUIStyle(GUI.skin.label) { font = font, wordWrap = false, clipping = TextClipping.Clip };
             var room = hall.Room;
             var hero = room.Player;
@@ -76,6 +82,14 @@ namespace Apollo.Combat
             float w = Screen.width / scale, h = Screen.height / scale;
             var prev = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale,scale,1));
+#if UNITY_EDITOR || DEBUG
+            if(debugOpen)
+            {
+                DrawTools(w,h,room.Tools);
+                GUI.matrix=prev;
+                return;
+            }
+#endif
             if (hall.TuningOpen && Event.current.type!=EventType.Repaint)
             {
                 DrawPanel(w,h);
@@ -127,12 +141,13 @@ namespace Apollo.Combat
             RectFill(28,15,4,37,Gold);
             Label(45,6,195,"阿波罗   /   " + hero.Life + " HP", White,20);
             RectFill(46,41,190,7,Hex("332B44"));
-            RectFill(46,41,1.9f * hero.Life,7,Gold);
-            for(int i=0;i<2;i++)
+            RectFill(46,41,190f * hero.Life / GameData.Hero.maxHealth,7,Gold);
+            float bar=194f/GameData.Hero.charges;
+            for(int i=0;i<GameData.Hero.charges;i++)
             {
                 float fill=i<hero.Charges ? 1 : i==hero.Charges ? hero.DashReady : 0;
-                RectFill(46+i*97,53,93,5,Hex("22324B"));
-                RectFill(46+i*97,53,93*fill,5,Ice);
+                RectFill(46+i*bar,53,(bar-4),5,Hex("22324B"));
+                RectFill(46+i*bar,53,(bar-4)*fill,5,Ice);
             }
             string state = hero.Phase switch
             {
@@ -162,7 +177,7 @@ namespace Apollo.Combat
                     if(duel.Slowed)
                     {
                         RectFill(14,128,152,32,ink);
-                        Label(22,129,140,"泡沫减速 30%",Ice,16);
+                        Label(22,129,140,$"泡沫减速 {1-GameData.Bubbles.factor:0%}",Ice,16);
                     }
                     Label(0,68,w,duel.Rooted?"束缚中 · 空格挣脱":hint,Gold,17,TextAnchor.MiddleCenter);
                     if(duel.QuakeCharge>0)
@@ -184,6 +199,14 @@ namespace Apollo.Combat
                 Label(0,9,w,"A P O L L O     /     " + modes[hall.Mode],White,21,TextAnchor.MiddleCenter);
                 Label(0,36,w,"敌方剩余   " + remaining + (hall.Mode == 0 ? "    /    地图 " + hall.Map.seed : ""),muted,14,TextAnchor.MiddleCenter);
             }
+#if UNITY_EDITOR || DEBUG
+            if(room.Tools!=null)
+            {
+                Label(w-465,9,432,"F1 遗迹   F2 首领   F3 神力   F4 调参   F5 调试",Gold,17,TextAnchor.MiddleRight);
+                if(!hall.Survey && !hall.TuningOpen) DrawMetrics(room.Tools,h,scale);
+            }
+            else
+#endif
             Label(w-429,9,396,"F1 遗迹    F2 首领    F3 神力    F4 调参",Gold,18,TextAnchor.MiddleRight);
             Label(w-459,35,426,hall.Mode == 1 ? (hall.Returned ? "已归还    H "+(hall.HarmonyEquipped?"卸下":"装备")+"琴律" : "琴律被夺 · 警惕金色回响") + "    B 模拟归还" :
                 hall.Mode == 2 ? "指向水面   1 降疫   2 琴律   3 净化   T 断流" : "M  地图     N  换图     E  在中央庭南侧祭坛换装",muted,16,TextAnchor.MiddleRight);
@@ -192,19 +215,19 @@ namespace Apollo.Combat
             {
                 string special=hero.Form.Model switch
                 {
-                    0=>"引月 · 两倍范围拉拽",1=>"贯日 · 按住蓄力，松开贯穿",
-                    2=>"疾影 · 沿途穿斩",3=>"颂歌 · 半径 12 · 滚轮切换",_=>"特殊攻击"
+                    0=>$"引月 · {GameData.Scythe.pullScale:0.##} 倍范围拉拽",1=>"贯日 · 按住蓄力，松开贯穿",
+                    2=>"疾影 · 沿途穿斩",3=>$"颂歌 · 半径 {GameData.Lyre.range:0.##} · 滚轮切换",_=>"特殊攻击"
                 };
                 RectFill(14,h-98,284,34,ink);
                 Label(23,h-95,270,"右键   "+special,Gold,16);
-                if(hero.BuffCooldown>0)
+                if(hero.BuffCooldown>0 || hero.BuffTime>0)
                 {
-                    string bonus=hero.Buff switch {Blessing.Guard=>"防御 +10%",Blessing.Might=>"攻击 +15%",
-                        Blessing.Tempo=>"攻速 +20%",_=>""};
+                    string bonus=hero.Buff switch {Blessing.Guard=>$"减伤 {1-GameData.Lyre.guard:0%}",Blessing.Might=>$"攻击 +{GameData.Lyre.might-1:0%}",
+                        Blessing.Tempo=>$"攻速 +{GameData.Lyre.tempo-1:0%}",_=>""};
                     RectFill(14,80,285,40,ink);
                     Label(24,84,270,(hero.BuffTime>0?bonus+"  "+hero.BuffTime.ToString("0.0")+"s   ":"")+
                         "颂歌冷却 "+hero.BuffCooldown.ToString("0.0")+"s",Ice,16);
-                    RectFill(14,117,285*hero.BuffTime/15,3,Ice);
+                    RectFill(14,117,285*hero.BuffTime/GameData.Lyre.duration,3,Ice);
                 }
             }
             if(!hall.Survey && hero.Phase==AttackPhase.Charging)

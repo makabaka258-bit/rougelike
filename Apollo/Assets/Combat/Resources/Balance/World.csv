@@ -1,0 +1,26 @@
+﻿id,value,分组,参数
+Water.fogTime,5,神力 · 浅水,疫雾持续（秒）
+Water.cleanTime,3,神力 · 浅水,净化持续（秒）
+Water.damage,8,神力 · 浅水,降疫每跳伤害
+Water.interval,0.5,神力 · 浅水,降疫间隔（秒）
+Water.plagueCd,1.3,神力 · 浅水,降疫冷却（秒）
+Water.harmonyCd,1.3,神力 · 浅水,琴律冷却（秒）
+Water.purifyCd,1.3,神力 · 浅水,净化冷却（秒）
+Map.bridgeMin,2,九庭遗迹,最窄桥面（格）
+Map.bridgeMax,3,九庭遗迹,最宽桥面（格）
+Map.cover,2,九庭遗迹,最长掩体（格）
+Map.postChance,2,九庭遗迹,额外石柱概率分母（1/N）
+Map.detail,6,九庭遗迹,地砖装饰概率分母（1/N）
+Map.cornerGuard,1,九庭遗迹,四角额外守卫 · 0关1开
+Trial.altarRange,1.85,训练庭,祭坛交互距离
+Trial.ruinsZoom,9.4,训练庭,遗迹相机高度
+Trial.arenaZoom,9.1,训练庭,试炼相机高度
+Trial.chase,10,训练庭,镜头跟随速度
+Trial.lead,0.74,训练庭,移动前瞻
+Trial.aim,0.43,训练庭,瞄准前瞻
+Trial.cap,40,训练庭,调试普通敌人上限
+Trial.meleeX,4,训练庭,中央近战出生横向距离
+Trial.meleeZ,3,训练庭,中央近战出生纵坐标
+Trial.rangedZ,5,训练庭,中央远程出生纵坐标
+Trial.heroZ,-3.6,训练庭,主角出生纵坐标
+Trial.bossZ,3.5,训练庭,首领出生纵坐标

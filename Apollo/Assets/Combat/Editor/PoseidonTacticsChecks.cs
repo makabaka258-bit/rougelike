@@ -89,8 +89,12 @@ public static class PoseidonTacticsChecks
             Expect(d.Recovering && !d.CanChoose(Move.Symphony,5),"rest and arena guard");
             Step(1.65f);
             Expect(d.CurrentMove!=Move.Atlantis && d.CurrentMove!=Move.Symphony && !d.Recovering,"intervening attack");
-            Step(6.4f);
-            Expect(d.CurrentMove==Move.Symphony,"symphony priority after spacer");
+            // Hold the test pilot alive through the entire spacer. A resolved loss blocks damage.
+            bool immortal=room.Tools.Immortal;
+            room.Tools.Immortal=true;
+            try { Step(6.4f); }
+            finally { room.Tools.Immortal=immortal; }
+            Expect(!room.Finished && d.CurrentMove==Move.Symphony,"symphony priority after spacer");
             d.Boss.Damage(110,zero);
             Expect(d.Recovering && d.Caption=="交响中断","break recovery");
             Step(1.55f);

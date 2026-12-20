@@ -1,0 +1,52 @@
+﻿id,value,分组,参数
+Scythe.move,0.52,弦月镰 · 基础,出招时移速倍率
+Scythe.reach,2.65,弦月镰 · 基础,普通半径（米）
+Scythe.pullScale,2,弦月镰 · 基础,特殊范围倍率
+Scythe.heavyPush,1.1,弦月镰 · 基础,终结击退
+Scythe.push,0.16,弦月镰 · 基础,普攻击退
+Scythe.pullBoss,1.35,弦月镰 · 基础,拉至身前距离 · 首领
+Scythe.pullOther,1.08,弦月镰 · 基础,拉至身前距离 · 普通敌人
+ScytheFirst.windup,0.115,弦月镰 · 普攻一,前摇（秒）
+ScytheFirst.active,0.14,弦月镰 · 普攻一,生效（秒）
+ScytheFirst.recovery,0.17,弦月镰 · 普攻一,后摇（秒）
+ScytheFirst.arc,160,弦月镰 · 普攻一,横扫角度（正负表示方向）
+ScytheFirst.step,0.42,弦月镰 · 普攻一,出招位移（米）
+ScytheFirst.damage,24,弦月镰 · 普攻一,基础伤害
+ScytheSecond.windup,0.145,弦月镰 · 普攻二,前摇（秒）
+ScytheSecond.active,0.17,弦月镰 · 普攻二,生效（秒）
+ScytheSecond.recovery,0.17,弦月镰 · 普攻二,后摇（秒）
+ScytheSecond.arc,-200,弦月镰 · 普攻二,横扫角度（正负表示方向）
+ScytheSecond.step,0.58,弦月镰 · 普攻二,出招位移（米）
+ScytheSecond.damage,25,弦月镰 · 普攻二,基础伤害
+ScytheThird.windup,0.17,弦月镰 · 普攻三,前摇（秒）
+ScytheThird.active,0.21,弦月镰 · 普攻三,生效（秒）
+ScytheThird.recovery,0.18,弦月镰 · 普攻三,后摇（秒）
+ScytheThird.arc,360,弦月镰 · 普攻三,横扫角度（正负表示方向）
+ScytheThird.step,0.68,弦月镰 · 普攻三,出招位移（米）
+ScytheThird.damage,28,弦月镰 · 普攻三,基础伤害
+ScytheFourth.windup,0.265,弦月镰 · 普攻四,前摇（秒）
+ScytheFourth.active,0.16,弦月镰 · 普攻四,生效（秒）
+ScytheFourth.recovery,0.33,弦月镰 · 普攻四,后摇（秒）
+ScytheFourth.arc,56,弦月镰 · 普攻四,横扫角度（正负表示方向）
+ScytheFourth.step,0.93,弦月镰 · 普攻四,出招位移（米）
+ScytheFourth.damage,42,弦月镰 · 普攻四,基础伤害
+ScytheSpecial.windup,0.34,弦月镰 · 特殊攻击,前摇（秒）
+ScytheSpecial.active,0.23,弦月镰 · 特殊攻击,生效（秒）
+ScytheSpecial.recovery,0.46,弦月镰 · 特殊攻击,后摇（秒）
+ScytheSpecial.arc,-174,弦月镰 · 特殊攻击,横扫角度（正负表示方向）
+ScytheSpecial.step,0,弦月镰 · 特殊攻击,出招位移（米）
+ScytheSpecial.damage,32,弦月镰 · 特殊攻击,基础伤害
+ScytheMorph.windup,0.11,弦月镰 · 变形斩切入,前摇（秒）
+ScytheMorph.active,0.19,弦月镰 · 变形斩切入,生效（秒）
+ScytheMorph.recovery,0.23,弦月镰 · 变形斩切入,后摇（秒）
+ScytheMorph.arc,300,弦月镰 · 变形斩切入,横扫角度（正负表示方向）
+ScytheMorph.step,0.73,弦月镰 · 变形斩切入,出招位移（米）
+ScytheMorph.damage,30,弦月镰 · 变形斩切入,基础伤害
+ScytheDash.windup,0.07,弦月镰 · 闪避攻击,前摇（秒）
+ScytheDash.active,0.145,弦月镰 · 闪避攻击,生效（秒）
+ScytheDash.recovery,0.18,弦月镰 · 闪避攻击,后摇（秒）
+ScytheDash.arc,275,弦月镰 · 闪避攻击,横扫角度（正负表示方向）
+ScytheDash.step,0.35,弦月镰 · 闪避攻击,出招位移（米）
+ScytheDash.damage,27,弦月镰 · 闪避攻击,基础伤害
+Mark.bonus,36,镰刀标记,箭矢引爆伤害
+Mark.time,4,镰刀标记,标记持续（秒）

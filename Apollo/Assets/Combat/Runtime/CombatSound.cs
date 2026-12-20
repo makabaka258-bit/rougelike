@@ -1,35 +1,78 @@
 using UnityEngine;
+using Apollo.Audio;
 
 namespace Apollo.Combat
 {
     public enum Cue { Reap, Cut, Shot, Note, Hit, Heavy, Hurt, Kill, Draw, Full, Morph, Dodge, Warn }
 
-    // Local synthesis keeps the prototype self-contained. Audio never consumes gameplay RNG.
+    // Maps combat actions to configurable slots. Empty legacy slots retain their synthetic cues.
     public sealed class CombatSound : MonoBehaviour
     {
         const int Rate=24000;
         AudioClip[,] clips;
-        AudioSource source;
         CombatTuning settings;
         readonly System.Random random=new(731);
-        double[] next;
-        public int PlayCount { get; private set; }
+        public GameAudio Manager { get; private set; }
+        public int PlayCount=>Manager ? Manager.PlayCount : 0;
+        static readonly SoundId[] weaponBases={SoundId.ScytheOne,SoundId.BowOne,SoundId.BladesOne,SoundId.LyreOne};
+        static readonly Cue[] weaponFallbacks={Cue.Reap,Cue.Shot,Cue.Cut,Cue.Note};
+
         public void Setup(Camera camera,CombatTuning tuning)
         {
             settings=tuning;
             if(!camera.GetComponent<AudioListener>() && !FindAnyObjectByType<AudioListener>())
                 camera.gameObject.AddComponent<AudioListener>();
-            if(source) return;
-            source=gameObject.AddComponent<AudioSource>();
-            source.playOnAwake=false;
-            source.spatialBlend=0;
-            int count=System.Enum.GetValues(typeof(Cue)).Length;
-            next=new double[count];
-            clips=new AudioClip[count,3];
-            for(int i=0;i<count;i++)
-                for(int v=0;v<3;v++) clips[i,v]=Make((Cue)i,v);
+            if(!Manager) Manager=GameAudio.GetOrCreate();
+            clips??=new AudioClip[System.Enum.GetValues(typeof(Cue)).Length,3];
         }
 
+        public void WeaponAction(int model,Strike strike,int stage)
+        {
+            if(model<0 || model>=weaponBases.Length) { Play(Cue.Note); return; }
+            int offset=strike switch
+            {
+                Strike.Special=>4, Strike.Dash=>5, Strike.Morph=>6,
+                _=>Mathf.Clamp(stage-1,0,3)
+            };
+            var id=weaponBases[model]+offset;
+            if(Manager.Has(id)) Manager.Play(id,settings.volume);
+            else Play(weaponFallbacks[model]);
+            Manager.Play(SoundId.VoiceAttack);
+        }
+
+        public void PoseidonAction(PoseidonDuel.Move move)
+        {
+            var id=SoundId.SeaWall+(int)move;
+            if(Manager.Has(id)) Manager.Play(id,settings.volume);
+            else Play(Cue.Warn);
+            if(move==PoseidonDuel.Move.Atlantis) Manager.Play(SoundId.VoiceAtlantis);
+            if(move==PoseidonDuel.Move.Symphony) Manager.Play(SoundId.VoiceSymphony);
+        }
+
+        public void Play(Cue cue)
+        {
+            var id=(SoundId)cue;
+            if(Manager.Has(id)) { Manager.Play(id,settings.volume); return; }
+            PlaySynthetic(cue);
+        }
+
+        // Secondary boss impacts must not borrow the player's custom weapon recordings.
+        public void PlaySynthetic(Cue cue)
+        {
+            int index=(int)cue, variant=random.Next(3);
+            if(!clips[index,variant]) clips[index,variant]=Make(cue,variant);
+            float weight=cue is Cue.Heavy or Cue.Kill or Cue.Hurt ? .85f : cue==Cue.Warn ? .29f : .47f;
+            Manager.OneShot((SoundId)cue,clips[index,variant],weight*settings.volume,.032f);
+        }
+
+#if UNITY_EDITOR || DEBUG
+        internal AudioClip Sample(Cue cue)
+        {
+            int index=(int)cue;
+            if(!clips[index,0]) clips[index,0]=Make(cue,0);
+            return clips[index,0];
+        }
+#endif
         AudioClip Make(Cue cue,int variant)
         {
             // Start frequency, end frequency, length, amount of filtered noise.
@@ -58,15 +101,6 @@ namespace Apollo.Combat
             var clip=AudioClip.Create(cue.ToString(),samples.Length,1,Rate,false);
             clip.SetData(samples,0);
             return clip;
-        }
-        public void Play(Cue cue)
-        {
-            int index=(int)cue;
-            if(!source || settings.volume<=0 || AudioSettings.dspTime<next[index]) return;
-            next[index]=AudioSettings.dspTime+.032;
-            float weight=cue is Cue.Heavy or Cue.Kill or Cue.Hurt ? .85f : cue==Cue.Warn ? .29f : .47f;
-            source.PlayOneShot(clips[index,random.Next(3)],weight*settings.volume);
-            PlayCount++;
         }
         void OnDestroy()
         {

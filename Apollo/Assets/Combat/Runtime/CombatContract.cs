@@ -1,6 +1,8 @@
 using System;
 using UnityEngine;
 
+using static Apollo.Combat.Balance;
+
 namespace Apollo.Combat
 {
     public enum Weapon { Crescent, Lyre }
@@ -26,7 +28,7 @@ namespace Apollo.Combat
         public Rect bounds;
         public Vector3 spawn;
         public Weapon weapon;
-        public int health = 100;
+        public int health = GameData.Hero.maxHealth;
         public EnemySpawn[] enemies;
         public bool powerReturned;
         public Power[] powers = Array.Empty<Power>();

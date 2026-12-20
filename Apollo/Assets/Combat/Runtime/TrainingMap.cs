@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using static Apollo.Combat.Blocks;
 
+using static Apollo.Combat.Balance;
+
 namespace Apollo.Combat
 {
     // A fixture for combat and navigation tests, independent of B's run generator.
@@ -27,6 +29,10 @@ namespace Apollo.Combat
         static int Id(int x,int z) => Middle + x + W*z;
         static Vector3 World(int i) => new Vector3((i%W-W/2)*2,0,(i/W-H/2)*2);
         static int Cell(Vector3 v) => Id(Mathf.RoundToInt(v.x/2),Mathf.RoundToInt(v.z/2));
+#if UNITY_EDITOR || DEBUG
+        internal bool CanStand(Vector3 point) =>
+            Mathf.Abs(point.x)<W-1 && Mathf.Abs(point.z)<H-1 && cells[Cell(point)]>0;
+#endif
 
         TrainingMap(int number)
         {
@@ -65,8 +71,8 @@ namespace Apollo.Combat
             {
                 for(int k=-1;k<=0;k++)
                 {
-                    Fill(12*k,9*i + rng.Next(-1,1),13,rng.Next(2,4),1);
-                    Fill(12*i + rng.Next(-1,1),9*k, rng.Next(2,4),10,1);
+                    Fill(12*k,9*i + rng.Next(-1,1),13,rng.Next(GameData.Map.bridgeMin,GameData.Map.bridgeMax+1),1);
+                    Fill(12*i + rng.Next(-1,1),9*k, rng.Next(GameData.Map.bridgeMin,GameData.Map.bridgeMax+1),10,1);
                 }
             }
             int theme = 2;
@@ -83,8 +89,8 @@ namespace Apollo.Combat
                     if (!center)
                     {
                         cells[Id(x+side*w,z+sign*3)] = 0;
-                        Fill(x+(side<0?-3:2),z+sign*2, rng.Next(1,3),1,-1);
-                        if (rng.Next(2)==1) cells[Id(x+side*3,z-sign*2)]=-1;
+                        Fill(x+(side<0?-3:2),z+sign*2, rng.Next(1,GameData.Map.cover+1),1,-1);
+                        if (rng.Next(GameData.Map.postChance)==GameData.Map.postChance-1) cells[Id(x+side*3,z-sign*2)]=-1;
                     }
                     else cells[Id(side*3,side*1)]=-1;
                 }
@@ -110,14 +116,14 @@ namespace Apollo.Combat
                 }
                 if (center)
                 {
-                    spawns.Add(new EnemySpawn(EnemyKind.Pursuer,-4,3));
-                    spawns.Add(new EnemySpawn(EnemyKind.Pursuer,4,3));
-                    spawns.Add(new EnemySpawn(EnemyKind.Oracle,0,5));
+                    spawns.Add(new EnemySpawn(EnemyKind.Pursuer,-GameData.Trial.meleeX,GameData.Trial.meleeZ));
+                    spawns.Add(new EnemySpawn(EnemyKind.Pursuer,GameData.Trial.meleeX,GameData.Trial.meleeZ));
+                    spawns.Add(new EnemySpawn(EnemyKind.Oracle,0,GameData.Trial.rangedZ));
                 }
                 else
                 {
                     spawns.Add(new EnemySpawn((i+j)%2==0 ? EnemyKind.Oracle : EnemyKind.Pursuer,x*2,z*2));
-                    if (i*j!=0) spawns.Add(new EnemySpawn(EnemyKind.Pursuer,x*2+2,z*2-2));
+                    if (i*j!=0 && GameData.Map.cornerGuard==1) spawns.Add(new EnemySpawn(EnemyKind.Pursuer,x*2+2,z*2-2));
                 }
             }
             // Trim isolated pieces behind broken parapets.
@@ -174,7 +180,7 @@ namespace Apollo.Combat
                     box.size=new Vector3(1,5,1);
                     box.center=Vector3.up*1.65f;
                     Tile(edge+Vector3.up*.38f,new Vector3(2,.065f,.16f),cell==1?Gold:trim,yaw);
-                    if (rng.Next(6)==0)
+                    if (rng.Next(GameData.Map.detail)==0)
                     {
                         Tile(edge+Vector3.up*.63f,new Vector3(.44f,1.38f,.44f),dark);
                         Tile(edge+Vector3.up*1.38f,new Vector3(.52f,.14f,.52f),bronze);

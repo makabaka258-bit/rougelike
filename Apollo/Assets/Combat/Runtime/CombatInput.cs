@@ -1,5 +1,7 @@
 using UnityEngine;
 
+using static Apollo.Combat.Balance;
+
 namespace Apollo.Combat
 {
     // Aim is a world-space offset from the player, including cursor distance.
@@ -40,7 +42,7 @@ namespace Apollo.Combat
 
     public sealed class TargetSelector
     {
-        public const float Range = 12;
+        public static float Range => GameData.Lyre.range;
         public CombatEnemy Selected { get; private set; }
         Vector3 anchor;
         bool pinned;
@@ -55,7 +57,7 @@ namespace Apollo.Combat
                 return offset.sqrMagnitude <= Range*Range && !room.Blocked(origin,offset);
             }
             var pointer = origin + aim;
-            if (!Valid(Selected) || (pointer-anchor).sqrMagnitude > 1.44f) pinned = false;
+            if (!Valid(Selected) || (pointer-anchor).sqrMagnitude > GameData.Lyre.unlockSq) pinned = false;
             if (!pinned)
             {
                 float best = float.PositiveInfinity;

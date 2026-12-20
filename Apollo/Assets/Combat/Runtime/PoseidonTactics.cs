@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
+using static Apollo.Combat.Balance;
+
 namespace Apollo.Combat
 {
     public sealed partial class PoseidonDuel
@@ -12,35 +14,33 @@ namespace Apollo.Combat
             public readonly Move move;
             public readonly string name;
             public readonly Tier tier;
-            public readonly int percent;
-            public readonly float cooldown,min,max;
+            readonly System.Func<BalanceData,MoveSpec> read;
+            public MoveSpec Spec => read(GameData);
             public readonly bool arena;
-            public Rule(Move move,string name,Tier tier,int percent,float cooldown,
-                        float min=0,float max=float.MaxValue,bool arena=false)
+            public Rule(Move move,string name,Tier tier,System.Func<BalanceData,MoveSpec> read,bool arena=false)
             {
-                this.move=move; this.name=name; this.tier=tier; this.percent=percent;
-                this.cooldown=cooldown; this.min=min; this.max=max; this.arena=arena;
+                this.move=move; this.name=name; this.tier=tier; this.read=read; this.arena=arena;
             }
         }
         // Indexed by Move. Cooldowns start at cast time, independent of the recovery window.
         static readonly Rule[] rules = {
-            new(Move.Wall,"滔天巨浪",Tier.Strong,100,15,arena:true),
-            new(Move.Rush,"破浪突刺",Tier.Normal,100,4,3),
-            new(Move.Combo,"怒涛三连击",Tier.Normal,100,4,max:8),
-            new(Move.Quake,"海神震怒",Tier.Strong,90,12,arena:true),
-            new(Move.Vortex,"深渊漩涡",Tier.Strong,80,16),
-            new(Move.Columns,"深海审判",Tier.Strong,75,14),
-            new(Move.Beast,"海兽召唤",Tier.Strong,65,22),
-            new(Move.Atlantis,"亚特兰蒂斯之怒",Tier.Strong,50,35,arena:true),
-            new(Move.Strings,"神弦囚笼",Tier.Harmony,70,20,arena:true),
-            new(Move.Symphony,"诸神交响曲",Tier.Harmony,40,30,arena:true),
-            new(Move.Spin,"潮汐回旋",Tier.Normal,100,2,max:3.5f),
-            new(Move.Blades,"裂海飞刃",Tier.Normal,100,3,5),
-            new(Move.Surf,"海神踏浪",Tier.Normal,100,4,3,10),
-            new(Move.Undertow,"海渊倒流",Tier.Normal,100,5,2,7),
-            new(Move.Coral,"珊瑚破土",Tier.Normal,100,6),
-            new(Move.Dive,"深海潜行",Tier.Normal,100,6),
-            new(Move.Bubbles,"泡沫监牢",Tier.Normal,100,6)
+            new(Move.Wall,"滔天巨浪",Tier.Strong,d=>d.Wall,true),
+            new(Move.Rush,"破浪突刺",Tier.Normal,d=>d.Rush),
+            new(Move.Combo,"怒涛三连击",Tier.Normal,d=>d.Combo),
+            new(Move.Quake,"海神震怒",Tier.Strong,d=>d.Quake,true),
+            new(Move.Vortex,"深渊漩涡",Tier.Strong,d=>d.Vortex),
+            new(Move.Columns,"深海审判",Tier.Strong,d=>d.Columns),
+            new(Move.Beast,"海兽召唤",Tier.Strong,d=>d.Beast),
+            new(Move.Atlantis,"亚特兰蒂斯之怒",Tier.Strong,d=>d.Atlantis,true),
+            new(Move.Strings,"神弦囚笼",Tier.Harmony,d=>d.Strings,true),
+            new(Move.Symphony,"诸神交响曲",Tier.Harmony,d=>d.Symphony,true),
+            new(Move.Spin,"潮汐回旋",Tier.Normal,d=>d.Spin),
+            new(Move.Blades,"裂海飞刃",Tier.Normal,d=>d.Blades),
+            new(Move.Surf,"海神踏浪",Tier.Normal,d=>d.Surf),
+            new(Move.Undertow,"海渊倒流",Tier.Normal,d=>d.Undertow),
+            new(Move.Coral,"珊瑚破土",Tier.Normal,d=>d.Coral),
+            new(Move.Dive,"深海潜行",Tier.Normal,d=>d.Dive),
+            new(Move.Bubbles,"泡沫监牢",Tier.Normal,d=>d.Bubbles)
         };
         readonly float[] ready=new float[rules.Length];
         readonly List<Move>[] choices={new(),new(),new()};
@@ -52,15 +52,18 @@ namespace Apollo.Combat
         public float Remaining(Move move)=>Mathf.Max(0,ready[(int)move]-clock);
 
         static (int normal,int strong,int harmony) Weights(float hp) =>
-            hp>80 ? (80,20,0) : hp>60 ? (65,25,10) : hp>40 ? (50,30,20) :
-            hp>20 ? (40,35,25) : (30,40,30);
+            hp>GameData.Phase1.above ? (GameData.Phase1.normal,GameData.Phase1.strong,GameData.Phase1.harmony) :
+            hp>GameData.Phase2.above ? (GameData.Phase2.normal,GameData.Phase2.strong,GameData.Phase2.harmony) :
+            hp>GameData.Phase3.above ? (GameData.Phase3.normal,GameData.Phase3.strong,GameData.Phase3.harmony) :
+            hp>GameData.Phase4.above ? (GameData.Phase4.normal,GameData.Phase4.strong,GameData.Phase4.harmony) :
+            (GameData.Phase5.normal,GameData.Phase5.strong,GameData.Phase5.harmony);
 
         bool Eligible(Rule rule,float hp,float distance)
         {
-            if(hp>rule.percent || Remaining(rule.move)>0 || distance<rule.min || distance>rule.max) return false;
+            if(hp>rule.Spec.threshold || Remaining(rule.move)>0 || distance<rule.Spec.min || distance>rule.Spec.max) return false;
             if(rule.tier==Tier.Harmony && !Boss.HasEcho) return false;
-            if(rule.move==Move.Symphony && history.Count<3) return false;
-            if(rule.move==Move.Spin && closeTime<.65f) return false;
+            if(rule.move==Move.Symphony && history.Count<GameData.Boss.memory) return false;
+            if(rule.move==Move.Spin && closeTime<GameData.Spin.closeTime) return false;
             if(rule.arena && repeats>0 && rules[(int)CurrentMove].arena) return false;
             return !RepetitionBlocks(rule.move);
         }
@@ -97,13 +100,13 @@ namespace Apollo.Combat
             repeats=CurrentMove==move ? repeats+1 : 1;
             CurrentMove=move;
             Caption=rules[(int)move].name;
-            ready[(int)move]=clock+rules[(int)move].cooldown;
+            ready[(int)move]=clock+rules[(int)move].Spec.cooldown;
             if(move==Move.Atlantis) firstAtlantis=false;
             if(move==Move.Symphony) firstSymphony=false;
             restFrom=float.PositiveInfinity;
         }
 
-        public bool RepetitionBlocks(Move move)=>repeats>=2 && CurrentMove==move;
+        public bool RepetitionBlocks(Move move)=>repeats>=GameData.Boss.maxRepeat && CurrentMove==move;
 #if UNITY_EDITOR
         public bool CanChoose(Move move,float distance) =>
             Eligible(rules[(int)move],Boss.Life*100f/Boss.MaxLife,distance);

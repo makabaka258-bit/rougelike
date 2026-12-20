@@ -1,6 +1,8 @@
 using UnityEngine;
 using static Apollo.Combat.Blocks;
 
+using static Apollo.Combat.Balance;
+
 namespace Apollo.Combat
 {
     public sealed partial class PoseidonDuel
@@ -10,14 +12,14 @@ namespace Apollo.Combat
             During(0,seconds,p=>{
                 Vector3 v=Hero-Center;
                 Face(v);
-                if(v.magnitude<1.7f) return;
+                if(v.magnitude<GameData.Combo.stopRange) return;
                 motor.Move(v.normalized*(delta*speed));
                 room.Constrain(Boss.transform,motor.radius);
             });
         }
 
         void Swing(Vector3 at,Vector3 dir,float arc,float radius,float delay,bool back,
-                   bool gold=false,CombatEnemy arm=null,int damage=9)
+                   bool gold=false,CombatEnemy arm=null,int damage=-1)
         {
             float yaw=Mathf.Atan2(dir.x,dir.z)*Mathf.Rad2Deg;
             bool Alive()=>arm==null || arm.Life>0;
@@ -29,45 +31,45 @@ namespace Apollo.Combat
             },gold);
             After(delay,()=>{
                 if(!Alive()) return;
-                if((Hero-at).magnitude<=radius && Vector3.Angle(Hero-at,dir)<=arc*.5f) Hurt(at,damage);
-                room.Sound.Play(Cue.Reap);
+                if((Hero-at).magnitude<=radius && Vector3.Angle(Hero-at,dir)<=arc*.5f) Hurt(at,damage<0?GameData.Combo.swingDamage:damage);
+                Detail(Cue.Reap);
                 During(0,.17f,p=>Line(at,at+Turn(dir,(p-.5f)*arc*(back?-1:1))*radius,.26f,gold?Gold:Ice,.46f),gold);
             },gold);
         }
 
         void Combo()
         {
-            Chase(.62f,7);
+            Chase(GameData.Combo.approach,GameData.Combo.speed);
             Vector3 first=default, second=default, d1=default, d2=default;
-            After(.62f,()=>{
+            After(GameData.Combo.approach,()=>{
                 first=Center; d1=Boss.transform.forward;
-                Swing(first,d1,160,3.65f,.48f,false);
+                Swing(first,d1,GameData.Combo.arc1,GameData.Combo.radius1,GameData.Combo.warn1,false);
             });
-            After(1.28f,()=>{
+            After(GameData.Combo.second,()=>{
                 Face(Hero-Center);
                 second=Center; d2=Boss.transform.forward;
-                Swing(second,d2,200,3.85f,.5f,true);
+                Swing(second,d2,GameData.Combo.arc2,GameData.Combo.radius2,GameData.Combo.warn2,true,damage:GameData.Combo.secondDamage);
             });
-            After(1.95f,()=>Chase(.3f,9));
-            After(2.3f,()=>{
-                var target=Inside(Center+Boss.transform.forward*1.75f,.35f);
-                Pillar(target,2.45f,.8f);
+            After(GameData.Combo.chase,()=>Chase(GameData.Combo.burst,GameData.Combo.burstSpeed));
+            After(GameData.Combo.third,()=>{
+                var target=Inside(Center+Boss.transform.forward*GameData.Combo.reach,.35f);
+                Pillar(target,GameData.Combo.radius3,GameData.Combo.warn3,GameData.Combo.slamDamage);
                 Remember(()=>{
                     Phantom(first);
-                    Swing(first,d1,160,3.65f,.55f,false,true);
-                    After(.75f,()=>Swing(second,d2,200,3.85f,.5f,true,true),true);
-                    After(1.5f,()=>Pillar(target,2.45f,.8f,true),true);
+                    Swing(first,d1,GameData.Combo.arc1,GameData.Combo.radius1,GameData.Combo.echoWarn,false,true);
+                    After(GameData.Combo.echo2,()=>Swing(second,d2,GameData.Combo.arc2,GameData.Combo.radius2,GameData.Combo.warn2,true,true,damage:GameData.Combo.secondDamage),true);
+                    After(GameData.Combo.echo3,()=>Pillar(target,GameData.Combo.radius3,GameData.Combo.warn3,GameData.Combo.slamDamage,true),true);
                 });
             });
         }
 
         void Rush()
         {
-            During(0,.55f,p=>{
+            During(0,GameData.Rush.lockTime,p=>{
                 Face(Hero-Center);
-                Line(Center,Inside(Center+Boss.transform.forward*10,0),.12f,Ice);
+                Line(Center,Inside(Center+Boss.transform.forward*GameData.Rush.maxPath,0),.12f,Ice);
             });
-            After(.55f,()=>{
+            After(GameData.Rush.lockTime,()=>{
                 var at=Center;
                 var dir=Boss.transform.forward;
                 Charge(at,dir,false);
@@ -87,16 +89,16 @@ namespace Apollo.Combat
         }
         void Charge(Vector3 at,Vector3 dir,bool gold)
         {
-            float distance=PathLength(at,dir,12);
+            float distance=PathLength(at,dir,GameData.Rush.maxPath);
             Vector3 side=Turn(dir,90);
-            float warning=gold?.7f:.3f;
+            float warning=gold?GameData.Rush.echoWarn:GameData.Rush.windup;
             bool hit=false;
             Color tint=gold?Gold:Ice;
             During(0,warning,p=>{
                 for(int s=-1;s<=1;s+=2)
                     Line(at+side*s,at+dir*distance+side*s,.11f,tint);
             },gold);
-            During(warning,distance/19,p=>{
+            During(warning,distance/GameData.Rush.speed,p=>{
                 Vector3 front=at+dir*(distance*p);
                 if(!gold)
                 {
@@ -105,24 +107,24 @@ namespace Apollo.Combat
                     front=Center;
                 }
                 Line(front-side,front+side,.53f,tint,.65f);
-                if(!hit && (Hero-front).magnitude<1.2f) { Hurt(at,12); hit=true; }
+                if(!hit && (Hero-front).magnitude<GameData.Rush.radius) { Hurt(at,GameData.Rush.damage); hit=true; }
             },gold);
             for(int s=-1;s<=1;s+=2)
             {
                 Vector3 offset=side*s;
-                During(warning+.2f,.66f,p=>{
-                    var a=at+offset*(1+p*1.65f);
+                During(warning+GameData.Rush.sideDelay,GameData.Rush.sideTime,p=>{
+                    var a=at+offset*(1+p*GameData.Rush.sideRange);
                     Line(a,a+dir*distance,.32f,tint,.36f);
                     var nearest=a+dir*Mathf.Clamp(Vector3.Dot(Hero-a,dir),0,distance);
-                    if(!hit && (Hero-nearest).magnitude<.52f) { Hurt(at,7); hit=true; }
+                    if(!hit && (Hero-nearest).magnitude<GameData.Rush.sideWidth) { Hurt(at,GameData.Rush.sideDamage); hit=true; }
                 },gold);
             }
-            if(!gold && distance<11.99f)
-                After(warning+distance/19,()=>{
+            if(!gold && distance<GameData.Rush.maxPath-.01f)
+                After(warning+distance/GameData.Rush.speed,()=>{
                     Caption="撞墙 · 眩晕"; Hint="趁机反击";
-                    Boss.Stun(1.2f);
+                    Boss.Stun(GameData.Rush.stun);
                     room.Ring(Center,1.65f,Gold);
-                    room.Sound.Play(Cue.Heavy);
+                    Detail(Cue.Heavy);
                 });
         }
 
@@ -130,35 +132,35 @@ namespace Apollo.Combat
         {
             bool inverted=false;
             var origin=Inside(Hero,3);
-            var sites=new[]{origin+Vector3.left*2.35f,origin+Vector3.right*2.35f};
-            Offer("逆转漩涡",5.5f,()=>inverted=true);
+            var sites=new[]{origin+Vector3.left*GameData.Vortex.spacing,origin+Vector3.right*GameData.Vortex.spacing};
+            Offer("逆转漩涡",GameData.Vortex.reply,()=>inverted=true);
             foreach(var at in sites)
             {
                 float pulse=0;
-                During(0,.55f,p=>Arc(at,2.65f*p,Ice));
-                During(.55f,5,p=>{
+                During(0,GameData.Vortex.startup,p=>Arc(at,GameData.Vortex.radius*p,Ice));
+                During(GameData.Vortex.startup,GameData.Vortex.life,p=>{
                     var tint=inverted?Purple:Ice;
-                    Arc(at,2.65f,tint);
-                    Arc(at,.87f,tint,.15f);
+                    Arc(at,GameData.Vortex.radius,tint);
+                    Arc(at,GameData.Vortex.core,tint,.15f);
                     for(int i=0;i<3;i++) Arc(at,1.65f,tint,.13f,66,i*120+(inverted?-1:1)*p*1100);
                     var v=at-Hero;
-                    if(!inverted && v.magnitude<2.65f && !room.Player.Dashing && !room.Blocked(Hero,v))
+                    if(!inverted && v.magnitude<GameData.Vortex.radius && !room.Player.Dashing && !room.Blocked(Hero,v))
                     {
-                        heroMotor.Move(v.normalized*(delta*3.4f));
+                        heroMotor.Move(v.normalized*(delta*GameData.Vortex.strength));
                         room.Constrain(room.Player.transform,heroMotor.radius);
-                        if(v.magnitude<.87f && clock>=pulse) { Hurt(at,5); pulse=clock+.8f; }
+                        if(v.magnitude<GameData.Vortex.core && clock>=pulse) { Hurt(at,GameData.Vortex.damage); pulse=clock+GameData.Vortex.interval; }
                     }
                     if(inverted && clock>=pulse)
                     {
-                        Friendly(x=>(x-at).magnitude<3.6f,20,at);
-                        pulse=clock+.6f;
+                        Friendly(x=>(x-at).magnitude<GameData.Vortex.replyRadius,GameData.Vortex.replyDamage,at);
+                        pulse=clock+GameData.Vortex.replyInterval;
                     }
-                    if(p>.84f) Arc(at,2.65f*(p-.84f)/.16f,White);
+                    if(p>.84f) Arc(at,GameData.Vortex.radius*(p-.84f)/.16f,White);
                 });
-                After(5.55f,()=>{
-                    if(inverted) Friendly(x=>(x-at).magnitude<3.6f,66,at);
-                    else if((Hero-at).magnitude<2.65f) Hurt(at,11);
-                    room.Ring(at,2.65f,inverted?Purple:Ice);
+                After(GameData.Vortex.startup+GameData.Vortex.life,()=>{
+                    if(inverted) Friendly(x=>(x-at).magnitude<GameData.Vortex.replyRadius,GameData.Vortex.replyFinal,at);
+                    else if((Hero-at).magnitude<GameData.Vortex.radius) Hurt(at,GameData.Vortex.final);
+                    room.Ring(at,GameData.Vortex.radius,inverted?Purple:Ice);
                 });
             }
         }
@@ -167,17 +169,17 @@ namespace Apollo.Combat
         {
             for(int i=-1;i<=1;i+=2)
             {
-                var at=Inside(Hero,3.4f)+Vector3.right*(i*3);
+                var at=Inside(Hero,GameData.Beast.offset+.4f)+Vector3.right*(i*GameData.Beast.offset);
                 if(Physics.CheckSphere(at+Vector3.up*.8f,.5f,CombatRoom.Walls) || (at-Center).magnitude<1.4f)
-                    at=Inside(at+Vector3.forward*(at.z>bounds.center.y?-3:3),1);
-                During(0,.6f,p=>Arc(at,p,Ice));
-                After(.6f,()=>{
+                    at=Inside(at+Vector3.forward*(at.z>bounds.center.y?-GameData.Beast.offset:GameData.Beast.offset),1);
+                During(0,GameData.Beast.startup,p=>Arc(at,p,Ice));
+                After(GameData.Beast.startup,()=>{
                     if(Physics.CheckSphere(at+Vector3.up*.8f,.48f,CombatRoom.Walls)) return;
-                    var arm=Hazard(EnemyKind.Tentacle,at,6.1f);
-                    for(int n=0;n<3;n++)
+                    var arm=Hazard(EnemyKind.Tentacle,at,GameData.Beast.life);
+                    for(int n=0;n<GameData.Beast.count;n++)
                     {
                         int style=(n+(at.x<Hero.x?0:1))%3;
-                        After(.35f+n*1.95f,()=>ArmStrike(arm,style));
+                        After(GameData.Beast.first+n*GameData.Beast.interval,()=>ArmStrike(arm,style));
                     }
                 });
             }
@@ -188,39 +190,39 @@ namespace Apollo.Combat
             Vector3 at=Flat(arm.transform.position),dir=(Hero-at).normalized;
             if(dir==Vector3.zero) dir=Vector3.forward;
             arm.transform.rotation=Quaternion.LookRotation(dir);
-            if(style==1) { Swing(at,dir,175,4,.72f,false,false,arm); return; }
+            if(style==1) { Swing(at,dir,GameData.Beast.arc,GameData.Beast.swing,GameData.Beast.warn,false,false,arm,GameData.Beast.swingDamage); return; }
             var target=Hero;
-            During(0,.72f,p=>{
+            During(0,GameData.Beast.warn,p=>{
                 if(arm.Life<=0) return;
-                if(style==2) Arc(target,1.35f,Ice,.14f);
-                else Line(at,at+dir*6,1.25f,Sea,.04f);
+                if(style==2) Arc(target,GameData.Beast.rootRange,Ice,.14f);
+                else Line(at,at+dir*GameData.Beast.thrust,GameData.Beast.width*2,Sea,.04f);
             });
-            After(.72f,()=>{
+            After(GameData.Beast.warn,()=>{
                 if(arm.Life<=0) return;
                 if(style==2)
                 {
-                    room.Ring(target,1.35f,Ice);
-                    if((Hero-target).magnitude<1.35f && !room.Player.Invulnerable && !room.Blocked(at,Hero-at))
-                        rootUntil=clock+.55f;
+                    room.Ring(target,GameData.Beast.rootRange,Ice);
+                    if((Hero-target).magnitude<GameData.Beast.rootRange && !room.Player.Invulnerable && !room.Blocked(at,Hero-at))
+                        rootUntil=clock+GameData.Beast.rootTime;
                 }
                 else
                 {
                     var offset=Hero-at;
-                    if(Vector3.Dot(offset,dir)>=0 && Vector3.Dot(offset,dir)<=6 &&
-                        Mathf.Abs(Vector3.Dot(offset,Turn(dir,90)))<.63f) Hurt(at,8);
-                    During(0,.2f,p=>Line(at,at+dir*6,1.25f,Ice,.5f));
+                    if(Vector3.Dot(offset,dir)>=0 && Vector3.Dot(offset,dir)<=GameData.Beast.thrust &&
+                        Mathf.Abs(Vector3.Dot(offset,Turn(dir,90)))<GameData.Beast.width) Hurt(at,GameData.Beast.damage);
+                    During(0,.2f,p=>Line(at,at+dir*GameData.Beast.thrust,GameData.Beast.width*2,Ice,.5f));
                 }
             });
         }
 
-        Vector3 Pad(int side)=>new Vector3(bounds.center.x+side*bounds.width*.18f,0,bounds.center.y);
-        bool OnPlatform(Vector3 p)=>(p-Pad(1)).magnitude<1.85f || (p-Pad(-1)).magnitude<1.85f;
+        Vector3 Pad(int side)=>new Vector3(bounds.center.x+side*bounds.width*GameData.Atlantis.offset,0,bounds.center.y);
+        bool OnPlatform(Vector3 p)=>(p-Pad(1)).magnitude<GameData.Atlantis.radius || (p-Pad(-1)).magnitude<GameData.Atlantis.radius;
         void Atlantis()
         {
-            During(0,4.75f,p=>{
+            During(0,GameData.Atlantis.surface,p=>{
                 for(int i=-1;i<=1;i+=2)
                 {
-                    Arc(Pad(i),1.85f,Safe,.22f);
+                    Arc(Pad(i),GameData.Atlantis.radius,Safe,.22f);
                     Arc(Pad(i),1.56f,Safe);
                 }
                 float fade=Mathf.Min(1,Mathf.Min(p,1-p)*7);
@@ -238,16 +240,16 @@ namespace Apollo.Combat
             {
                 int side=i;
                 var route=new TideRoute(bounds,Turn(Vector3.back,side*90),0);
-                After(i*.83f,()=>Wall(route,.95f,route.extent*2/13,false,true));
+                After(i*GameData.Atlantis.interval,()=>Wall(route,GameData.Atlantis.warn,route.extent*2/GameData.Atlantis.speed,false,true));
             }
-            After(4.55f,()=>{
+            After(GameData.Atlantis.land,()=>{
                 Hint="躲开落地重砸";
                 var at=Center;
                 var v=Hero-at;
                 var landing=at+v.normalized*PathLength(at,v.normalized,v.magnitude);
                 Face(v);
-                Pillar(landing,3.1f,.88f);
-                During(0,.88f,p=>{
+                Pillar(landing,GameData.Atlantis.slam,GameData.Atlantis.windup,GameData.Atlantis.slamDamage);
+                During(0,GameData.Atlantis.windup,p=>{
                     Leap=1.65f*4*p*(1-p);
                     motor.Move(Vector3.Lerp(at,landing,p)-Center);
                     room.Constrain(Boss.transform,motor.radius);
@@ -257,18 +259,18 @@ namespace Apollo.Combat
 
         void Strings()
         {
-            for(int i=0;i<5;i++)
+            for(int i=0;i<GameData.Strings.count;i++)
             {
                 int index=i;
-                After(.46f*i,()=>{
+                After(GameData.Strings.interval*i,()=>{
                     var at=Hero;
-                    Vector3 dir=Turn(Vector3.forward,36*index);
-                    During(0,.82f,p=>Line(at-dir*12,at+dir*12,p<.86f?.09f:.38f,Gold));
-                    After(.82f,()=>{
-                        room.Sound.Play(Cue.Note);
-                        if(Mathf.Abs(Vector3.Dot(Hero-at,Turn(dir,90)))<.43f &&
-                            Mathf.Abs(Vector3.Dot(Hero-at,dir))<=12) Hurt(at,8);
-                        During(0,.13f,p=>Line(at-dir*12,at+dir*12,.75f,Gold,.65f));
+                    Vector3 dir=Turn(Vector3.forward,GameData.Strings.angle*index);
+                    During(0,GameData.Strings.startup,p=>Line(at-dir*GameData.Strings.length,at+dir*GameData.Strings.length,p<.86f?.09f:.38f,Gold));
+                    After(GameData.Strings.startup,()=>{
+                        Detail(Cue.Note);
+                        if(Mathf.Abs(Vector3.Dot(Hero-at,Turn(dir,90)))<GameData.Strings.width &&
+                            Mathf.Abs(Vector3.Dot(Hero-at,dir))<=GameData.Strings.length) Hurt(at,GameData.Strings.damage);
+                        During(0,.13f,p=>Line(at-dir*GameData.Strings.length,at+dir*GameData.Strings.length,.75f,Gold,.65f));
                     });
                 });
             }

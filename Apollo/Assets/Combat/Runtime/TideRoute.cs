@@ -1,5 +1,7 @@
 using UnityEngine;
 
+using static Apollo.Combat.Balance;
+
 namespace Apollo.Combat
 {
     // Distance along the travel direction is v. Across the wave it is u.
@@ -10,7 +12,7 @@ namespace Apollo.Combat
         readonly Vector2 half;
         public readonly Vector3 direction, across;
         public readonly float extent, width, gap;
-        public const float HalfGap=1.65f;
+        public static float HalfGap=>GameData.Wall.halfGap;
 
         public TideRoute(Rect bounds,Vector3 heading,float gapOffset)
         {

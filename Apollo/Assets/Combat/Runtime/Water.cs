@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using static Apollo.Combat.Blocks;
 
+using static Apollo.Combat.Balance;
+
 namespace Apollo.Combat
 {
     public sealed partial class CombatRoom
@@ -66,7 +68,7 @@ namespace Apollo.Combat
             {
                 case Power.Plague:
                     if (source.clean > 0) return false;
-                    source.fog = 5;
+                    source.fog = GameData.Water.fogTime;
                     break;
                 case Power.Harmony:
                     if (source.fog <= 0) return false;
@@ -87,10 +89,21 @@ namespace Apollo.Combat
                     break;
                 case Power.Purify:
                     source.fog = 0;
-                    source.clean = 3;
+                    source.clean = GameData.Water.cleanTime;
                     break;
             }
-            cooldown[slot] = 1.3f;
+            Sound.Manager.Play(Current.powers[slot] switch
+            {
+                Power.Plague=>Audio.SoundId.Plague,Power.Harmony=>Audio.SoundId.Harmony,
+                _=>Audio.SoundId.Purify
+            });
+            cooldown[slot] = Current.powers[slot] switch
+            {
+                Power.Plague => GameData.Water.plagueCd,
+                Power.Harmony => GameData.Water.harmonyCd,
+                _ => GameData.Water.purifyCd
+            };
+            Report(CombatEventKind.PowerCast,power:Current.powers[slot]);
             Ring(source.center, .95f, White);
             return true;
         }
@@ -104,9 +117,9 @@ namespace Apollo.Combat
             }
             tick -= dt;
             if (tick > 0) return;
-            tick = .5f;
+            tick = GameData.Water.interval;
             foreach (var e in enemies)
-                if (e.Life > 0 && At(e.transform.position)?.fog > 0) e.Damage(8, Vector3.zero,false,false,Contact.Hazard);
+                if (e.Life > 0 && At(e.transform.position)?.fog > 0) e.Damage(GameData.Water.damage, Vector3.zero,false,false,Contact.Hazard,source:DamageSource.Water);
         }
     }
 }

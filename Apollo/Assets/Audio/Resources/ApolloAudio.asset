@@ -1,0 +1,571 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 476c7f0fea007de4f88048369c233b82, type: 3}
+  m_Name: ApolloAudio
+  m_EditorClassIdentifier: Assembly-CSharp::Apollo.Audio.AudioBank
+  entries:
+  - id: 0
+    clip: {fileID: 8300000, guid: a1e1a9a631e30b14685268e3d916d9b6, type: 3}
+    variants:
+    - {fileID: 8300000, guid: 05259b4c5759be141b1efcbd513f2214, type: 3}
+    - {fileID: 8300000, guid: d094adbc5f5b9284eb639c85cc738e14, type: 3}
+    volume: 0.37
+    pitchVariation: 0.033
+    cooldown: 0.032
+  - id: 1
+    clip: {fileID: 8300000, guid: ccf0d739920628e40a5bdbbf6801770e, type: 3}
+    variants:
+    - {fileID: 8300000, guid: 61c26dab66693cc4a842e1ac9cb80b3a, type: 3}
+    - {fileID: 8300000, guid: f1b059f41917add408930732e2bb0dbe, type: 3}
+    volume: 0.31
+    pitchVariation: 0.035
+    cooldown: 0.032
+  - id: 2
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 3
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 4
+    clip: {fileID: 8300000, guid: c7e64914dfe31174db8d28812292e202, type: 3}
+    variants:
+    - {fileID: 8300000, guid: 8700cf619b2d001488e0c26ba2921a29, type: 3}
+    - {fileID: 8300000, guid: 8ae5f8fe6bfceb941bd8904035c660fd, type: 3}
+    volume: 0.68
+    pitchVariation: 0.026
+    cooldown: 0.045
+  - id: 5
+    clip: {fileID: 8300000, guid: f31b59f4bdf869b46a33f84a829d58a6, type: 3}
+    variants:
+    - {fileID: 8300000, guid: 17ab3f21a38d6d2428f65a38f52607ec, type: 3}
+    - {fileID: 8300000, guid: ac799203c8804a54493c70a8d3579e82, type: 3}
+    volume: 0.76
+    pitchVariation: 0.026
+    cooldown: 0.052
+  - id: 6
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 7
+    clip: {fileID: 8300000, guid: 818b952ebb1226144bea489ea3225494, type: 3}
+    variants:
+    - {fileID: 8300000, guid: e352c942cf6bc254c9ced82c7cb38195, type: 3}
+    - {fileID: 8300000, guid: 2a51cbc358eda364aa2b727fedf43103, type: 3}
+    volume: 0.79
+    pitchVariation: 0.024
+    cooldown: 0.065
+  - id: 8
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 9
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 10
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 11
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 12
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 13
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 14
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 15
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 16
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 17
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 18
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 19
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 20
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 100
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 101
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 102
+    clip: {fileID: 8300000, guid: 3dd09a501fd98de4eada432065dfe0bd, type: 3}
+    variants: []
+    volume: 0.39
+    pitchVariation: 0.03
+    cooldown: 0.032
+  - id: 103
+    clip: {fileID: 8300000, guid: de9e722e5c068c54694183f5fb1d02aa, type: 3}
+    variants: []
+    volume: 0.43
+    pitchVariation: 0.026
+    cooldown: 0.032
+  - id: 104
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 105
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 106
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 110
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 111
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 112
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 113
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 114
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 115
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 116
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 120
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 121
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 122
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 123
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 124
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 125
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 126
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 130
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 131
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 132
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 133
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 134
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 135
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 136
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 200
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 201
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 202
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 203
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 204
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 205
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 206
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 207
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 208
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 209
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 210
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 211
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 212
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 213
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 214
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 215
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 216
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 217
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 300
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 301
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 302
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 303
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 304
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 400
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 401
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 402
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 500
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.8
+  - id: 501
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 502
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 503
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 504
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 505
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 506
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 507
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 508
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 600
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 601
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 602
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 603
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 604
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 605
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032
+  - id: 606
+    clip: {fileID: 0}
+    variants: []
+    volume: 1
+    pitchVariation: 0
+    cooldown: 0.032

@@ -2,27 +2,30 @@ using System.Collections.Generic;
 using UnityEngine;
 using static Apollo.Combat.Blocks;
 
+using static Apollo.Combat.Balance;
+
 namespace Apollo.Combat
 {
     public enum Blessing { None, Guard, Might, Tempo }
     public enum AttackPhase { Ready, Charging, Windup, Active, Recovery }
 
     [RequireComponent(typeof(CharacterController))]
-    public sealed class ApolloPlayer : MonoBehaviour
+    public sealed partial class ApolloPlayer : MonoBehaviour
     {
         public int Life { get; private set; }
+        public AttackStamp LastAttack { get; private set; }
         public Weapon Equipped { get; private set; }
         public bool Transformed { get; private set; }
         public int Notes { get; private set; }
         public int Stage { get; private set; }
-        public float Charge => Mathf.Clamp01(charge / 1.6f);
-        public int Charges { get; private set; } = 2;
+        public float Charge => Mathf.Clamp01(charge / GameData.SunBow.chargeTime);
+        public int Charges { get; private set; }
         public float DashReady => Mathf.Clamp01(1 - dashCooldown / Room.Tuning.recharge);
         public bool Dashing => dashTime > 0;
         public float StopRemaining { get; private set; }
         public MeleeSweep Sweep { get; }=new();
         public Vector3 Movement => movement;
-        const float DashDuration=.145f;
+        static float DashDuration=>GameData.Hero.dashTime;
         bool hitConfirmed, wasHeld, stopped, phasing;
         float dashLink, assistStep;
         Vector3 movement, bufferedDirection;
@@ -41,11 +44,11 @@ namespace Apollo.Combat
         public Blessing Buff { get; private set; }
         public float BuffTime { get; private set; }
         public float BuffCooldown { get; private set; }
-        public float AttackSpeed => Room.Tuning.attackRate*(Buff==Blessing.Tempo ? 1.2f : 1);
+        public float AttackSpeed => Room.Tuning.attackRate*(Buff==Blessing.Tempo ? GameData.Lyre.tempo : 1);
         public CombatEnemy Target => selector.Selected;
         public Transform body;
         public Transform[] forms;
-        public float speed = 5.9f;
+        public float speed { get; private set; }
         public IWeaponForm Form => pairs[Equipped][Transformed ? 1 : 0];
         readonly Dictionary<Weapon,IWeaponForm[]> pairs = new();
         readonly TargetSelector selector = new();
@@ -60,8 +63,10 @@ namespace Apollo.Combat
         public void Initialize(CombatRoom owner, Weapon weapon, int health, System.Action<ApolloPlayer> configure=null)
         {
             Room = owner;
+            speed=GameData.Hero.baseSpeed;
+            Charges=GameData.Hero.charges;
             motor = GetComponent<CharacterController>();
-            Life = Mathf.Clamp(health, 1, 100);
+            Life = Mathf.Clamp(health, 1, GameData.Hero.maxHealth);
             Register(Weapon.Crescent,new Scythe(),new SunBow());
             Register(Weapon.Lyre,new TwinBlades(),new Lyre());
             configure?.Invoke(this);
@@ -69,14 +74,21 @@ namespace Apollo.Combat
         }
 
         public void Register(Weapon id,IWeaponForm first,IWeaponForm second) => pairs[id]=new[]{first,second};
-        public int ScaleDamage(int value) => Mathf.RoundToInt(value * (Buff==Blessing.Might ? 1.15f : 1));
-        public void AddNote() => Notes=Mathf.Min(5,Notes+1);
+        public int ScaleDamage(int value)
+        {
+            float factor=Buff==Blessing.Might ? GameData.Lyre.might : 1;
+#if UNITY_EDITOR || DEBUG
+            factor*=Room.Tools?.DamageScale ?? 1f;
+#endif
+            return Mathf.RoundToInt(value*factor);
+        }
+        public void AddNote() => Notes=Mathf.Min(GameData.Lyre.notes,Notes+1);
         public int ConsumeNotes() { int n=Notes; Notes=0; return n; }
         public void Inspire()
         {
             if (BuffCooldown > 0) return;
             Buff=(Blessing)Random.Range(1,4);
-            BuffTime=15; BuffCooldown=20;
+            BuffTime=GameData.Lyre.duration; BuffCooldown=GameData.Lyre.cooldown;
             Room.Ring(transform.position,1.5f,Purple);
         }
         public void TickBuff(float dt)
@@ -118,22 +130,29 @@ namespace Apollo.Combat
                 (Phase==AttackPhase.Recovery && Action!=Strike.Normal)) return false;
             bool slash = Stage>0 && chain>0;
             ResetAction();
-            switchLock=.28f;
+            switchLock=GameData.Hero.switchLock;
             Transformed=!Transformed;
             Room.Sound.Play(Cue.Morph);
             ShowForm();
             Room.Ring(transform.position,.86f,Gold);
+            Room.Report(CombatEventKind.Transform);
             if (slash) Begin(Strike.Morph);
             return true;
         }
 
         public void Hit(int damage, Vector3 direction=default)
         {
-            if (Invulnerable || Room.Finished || Life<=0) return;
-            Life=Mathf.Max(0,Life-Mathf.RoundToInt(damage*(Buff==Blessing.Guard ? .9f : 1)));
-            immunity=.62f;
-            stagger=.14f;
-            push=Flat(direction).normalized*.52f;
+            if (damage<=0 || Invulnerable || Room.Finished || Life<=0 || Room.Player!=this) return;
+#if UNITY_EDITOR || DEBUG
+            if(Room.Tools?.Immortal==true) return;
+#endif
+            int before=Life;
+            Life=Mathf.Max(0,Life-Mathf.RoundToInt(damage*(Buff==Blessing.Guard ? GameData.Lyre.guard : 1)));
+            if(before>Life) Room.Report(CombatEventKind.Hurt,amount:before-Life);
+            if(Life>0) Room.Sound.Manager.Play(Audio.SoundId.VoiceHurt);
+            immunity=GameData.Hero.hitGrace;
+            stagger=GameData.Hero.hurtStun;
+            push=Flat(direction).normalized*GameData.Hero.knockback;
             ResetAction();
             stopped=false;
             Room.Impact(transform.position,damage,true,Contact.Player,direction);
@@ -179,7 +198,7 @@ namespace Apollo.Combat
         void RushStep(float dt)
         {
             Vector3 start=transform.position;
-            motor.Move(Aim*(6*dt/motion.active));
+            motor.Move(Aim*(GameData.TwinBlades.rushDistance*dt/motion.active));
             Room.Constrain(transform,motor.radius);
             Vector3 path=Flat(transform.position-start);
             foreach(var e in Room.Enemies)
@@ -187,10 +206,10 @@ namespace Apollo.Combat
                 if(!e.Targetable || rushed.Contains(e)) continue;
                 var v=Flat(e.transform.position-start);
                 float t=Mathf.Clamp01(Vector3.Dot(v,path)/Mathf.Max(.0001f,path.sqrMagnitude));
-                if ((v-path*t).sqrMagnitude>1.05f || Room.Blocked(start,v)) continue;
+                if ((v-path*t).sqrMagnitude>GameData.TwinBlades.rushRadiusSq || Room.Blocked(start,v)) continue;
                 rushed.Add(e);
                 ConfirmHit();
-                e.Damage(ScaleDamage(38),Turn(Aim,90)*.45f,false,false,Contact.Blade);
+                e.Damage(ScaleDamage(GameData.TwinBladesSpecial.damage),Turn(Aim,90)*GameData.TwinBlades.rushPush,false,false,Contact.Blade,LastAttack);
                 AddNote();
             }
             Room.Flash(start+Vector3.up*.6f,new Vector3(.76f,.12f,.75f),Ice,.1f);
@@ -198,36 +217,40 @@ namespace Apollo.Combat
 
         void Record(CombatInput input)
         {
-            if(input.morph) pendingMorph=.29f;
+            if(input.morph) pendingMorph=GameData.Input.morph;
             if(input.dodge)
             {
-                pendingDodge=.16f;
+                pendingDodge=GameData.Input.dodge;
                 bufferedDirection=input.move.sqrMagnitude>.01f ? input.move.normalized :
                     input.aim.sqrMagnitude>.001f ? input.aim.normalized : Aim;
             }
-            if(input.specialDown) pendingSpecial=.2f;
+            if(input.specialDown) pendingSpecial=GameData.Input.special;
             // Only a fresh press is queued. Sustained input is checked at the moment of execution.
-            if(input.attackDown || (input.attack && !wasHeld)) buffer=.17f;
+            if(input.attackDown || (input.attack && !wasHeld)) buffer=GameData.Input.basic;
             wasHeld=input.attack;
         }
 
         bool CanDodge => Phase switch
         {
-            AttackPhase.Windup => timer >= motion.windup*.56f,
+            AttackPhase.Windup => timer >= motion.windup*GameData.Input.cancel,
             AttackPhase.Active => hitConfirmed,
             _ => true
         };
         void StartDodge()
         {
             ResetAction();
-            if(Charges==2) dashCooldown=Room.Tuning.recharge;
+            if(Charges==GameData.Hero.charges) dashCooldown=Room.Tuning.recharge;
             Charges--;
+#if UNITY_EDITOR || DEBUG
+            if(Room.Tools?.Endless==true) Charges=GameData.Hero.charges;
+#endif
             movement=Vector3.zero;
             dashDirection=bufferedDirection;
             dashTime=DashDuration;
             immunity=Mathf.Max(immunity,Room.Tuning.immunity);
             PhaseEnemies(true);
             Room.Sound.Play(Cue.Dodge);
+            Room.Report(CombatEventKind.Dodge);
             trail=0;
         }
 
@@ -237,9 +260,9 @@ namespace Apollo.Combat
             if(Room.Duel?.Rooted == true) { movement=Vector3.zero; return; }
             input=Vector3.ClampMagnitude(input,1);
             if(Vector3.Dot(input,movement)<0) movement=input;
-            else movement=Vector3.MoveTowards(movement,input,dt*(input.sqrMagnitude>0?28:38));
-            float factor=Phase==AttackPhase.Ready ? 1 : Phase==AttackPhase.Charging ? .68f : Form.MoveFactor;
-            if(Room.Duel?.Slowed==true) factor*=.7f;
+            else movement=Vector3.MoveTowards(movement,input,dt*(input.sqrMagnitude>0?GameData.Hero.accelerate:GameData.Hero.brake));
+            float factor=Phase==AttackPhase.Ready ? 1 : Phase==AttackPhase.Charging ? GameData.SunBow.chargingSpeed : Form.MoveFactor;
+            if(Room.Duel?.Slowed==true) factor*=GameData.Bubbles.factor;
             Vector3 offset=movement*(speed*Room.Tuning.movement*dt*factor);
             if(offset.sqrMagnitude<.0000001f) return;
             // Project movement onto the wall tangent; CharacterController remains the final collision authority.
@@ -256,10 +279,10 @@ namespace Apollo.Combat
         public void Tick(float dt, CombatInput input)
         {
             Record(input);
-            if(Charges<2 && (dashCooldown-=dt)<=0)
+            if(Charges<GameData.Hero.charges && (dashCooldown-=dt)<=0)
             {
                 Charges++;
-                dashCooldown=Charges==2 ? 0 : Room.Tuning.recharge+dashCooldown;
+                dashCooldown=Charges==GameData.Hero.charges ? 0 : Room.Tuning.recharge+dashCooldown;
             }
             immunity-=dt; switchLock-=dt; dashLink-=dt;
             if(Phase==AttackPhase.Ready && (chain-=dt)<=0) Stage=0;
@@ -268,7 +291,7 @@ namespace Apollo.Combat
             {
                 var desired=Flat(input.aim).normalized;
                 if(Phase==AttackPhase.Windup && timer>motion.windup*.25f)
-                    Aim=Vector3.RotateTowards(Aim,desired,dt*6.3f,0);
+                    Aim=Vector3.RotateTowards(Aim,desired,dt*GameData.Hero.turnRate,0);
                 else if(Phase!=AttackPhase.Windup && Phase!=AttackPhase.Active) Aim=desired;
             }
             if(stagger>0)
@@ -290,7 +313,7 @@ namespace Apollo.Combat
                         Room.Flash(transform.position+Vector3.up*.35f,Vector3.one*.53f,Ice,.13f);
                         trail=.03f;
                     }
-                    if(!Dashing) { PhaseEnemies(false); dashLink=.16f; }
+                    if(!Dashing) { PhaseEnemies(false); dashLink=GameData.Input.dashFollow; }
                 }
                 else
                 {
@@ -349,7 +372,9 @@ namespace Apollo.Combat
                 {
                     Phase=AttackPhase.Active;
                     timer=motion.active;
-                    Room.Sound.Play(Form.Model switch {0=>Cue.Reap,1=>Cue.Shot,2=>Cue.Cut,_=>Cue.Note});
+                    LastAttack=new AttackStamp(this,LastAttack.id+1);
+                    Room.Report(CombatEventKind.Attack,LastAttack,DamageSource.Weapon);
+                    Room.Sound.WeaponAction(Form.Model,Action,Stage);
                     Form.Impact(this,Action,Stage);
                     charge=0;
                     if(Action==Strike.Normal) chain=Room.Tuning.comboWindow;
@@ -381,7 +406,7 @@ namespace Apollo.Combat
             model.localRotation=Quaternion.Euler(pitch,arc,Form is TwinBlades ? pose*30 : 0);
             if (Phase==AttackPhase.Active && motion.arc!=0 && !rushing)
             {
-                float radius=Form is Scythe ? (Action==Strike.Special?5.3f:2.65f) : 1.95f;
+                float radius=Form is Scythe ? Scythe.Reach*(Action==Strike.Special?GameData.Scythe.pullScale:1) : GameData.TwinBlades.reach;
                 var direction=Turn(Aim,arc);
                 if(!Room.Blocked(transform.position,direction*radius))
                     Room.Flash(transform.position+direction*radius+Vector3.up*(slam?1.65f-1.52f*swing:.84f),

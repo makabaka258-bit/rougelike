@@ -1,0 +1,62 @@
+﻿id,value,分组,参数
+Hero.maxHealth,100,阿波罗,生命上限
+Hero.baseSpeed,5.9,阿波罗,移动速度（米/秒）
+Hero.dashTime,0.145,阿波罗,闪避持续（秒）
+Hero.hitGrace,0.62,阿波罗,受伤保护（秒）
+Hero.hurtStun,0.14,阿波罗,受击硬直（秒）
+Hero.knockback,0.52,阿波罗,受击击退（米）
+Hero.switchLock,0.28,阿波罗,变形间隔（秒）
+Hero.accelerate,28,阿波罗,移动加速
+Hero.brake,38,阿波罗,移动减速
+Hero.turnRate,6.3,阿波罗,起手转向速度（弧度/秒）
+Hero.charges,2,阿波罗,闪避储备上限
+Input.morph,0.29,输入缓冲,变形预输入（秒）
+Input.dodge,0.16,输入缓冲,闪避预输入（秒）
+Input.special,0.2,输入缓冲,特殊预输入（秒）
+Input.basic,0.17,输入缓冲,普攻预输入（秒）
+Input.cancel,0.56,输入缓冲,可取消前摇的剩余时间比例
+Input.dashFollow,0.16,输入缓冲,闪避攻击衔接（秒）
+Feel.movement,1,手感 · F4 初始值,移动倍率
+Feel.attackRate,1,手感 · F4 初始值,攻速倍率
+Feel.startup,1,手感 · F4 初始值,前摇倍率
+Feel.recovery,1,手感 · F4 初始值,后摇倍率
+Feel.comboWindow,0.56,手感 · F4 初始值,连段时限（秒）
+Feel.dashLength,3.25,手感 · F4 初始值,闪避距离（米）
+Feel.recharge,0.41,手感 · F4 初始值,闪避充能（秒）
+Feel.immunity,0.18,手感 · F4 初始值,闪避无敌（秒）
+Feel.impact,1,手感 · F4 初始值,顿帧倍率
+Feel.shake,0.7,手感 · F4 初始值,镜头震动
+Feel.volume,1,手感 · F4 初始值,战斗音效基础倍率
+Feel.aimAssist,1,手感 · F4 初始值,鼠标辅助
+Feel.stickAssist,1.5,手感 · F4 初始值,摇杆辅助
+Impact.Blade,0.011,命中反馈,双刀顿帧（秒）
+Impact.Reap,0.034,命中反馈,镰刀顿帧（秒）
+Impact.Finisher,0.062,命中反馈,重击顿帧（秒）
+Impact.Arrow,0.007,命中反馈,弓箭顿帧（秒）
+Impact.Piercer,0.035,命中反馈,巨箭顿帧（秒）
+Impact.Music,0.005,命中反馈,琴音顿帧（秒）
+Impact.Player,0.035,命中反馈,受伤顿帧（秒）
+Impact.heavy,28,命中反馈,重击震动阈值
+Impact.duration,0.14,命中反馈,震动时长（秒）
+Impact.strength,0.17,命中反馈,重击震幅
+Impact.light,0.028,命中反馈,远程震幅
+Impact.normal,0.065,命中反馈,近战震幅
+Impact.defaultStop,0.03,命中反馈,常规顿帧（秒）
+Projectiles.lifetime,2.7,投射物,最长飞行时间（秒）
+Projectiles.push,0.22,投射物,普通弹体击退
+Projectiles.hero,0.44,投射物,角色受击半径
+Projectiles.boss,0.7,投射物,首领受击半径
+Projectiles.enemy,0.48,投射物,普通敌人受击半径
+Projectiles.waveWidth,3.6,投射物,试验浪宽
+Projectiles.waveSpeed,8.6,投射物,试验浪速
+Projectiles.waveDamage,17,投射物,试验浪伤害
+Projectiles.shot,19,投射物,试验弹伤害
+Projectiles.power,38,投射物,试验蓄力追加伤害
+Projectiles.speed,18,投射物,试验弹速度
+Projectiles.speedBonus,8,投射物,试验蓄力追加速度
+Assist.maxAngle,30,辅助瞄准,最大修正角度
+Assist.angle,15,辅助瞄准,基础辅助角度
+Assist.step,0.46,辅助瞄准,最大额外位移
+Assist.weight,0.7,辅助瞄准,修正权重
+Assist.bossMargin,0.34,辅助瞄准,首领判定补偿
+Assist.margin,0.19,辅助瞄准,普通敌人判定补偿
