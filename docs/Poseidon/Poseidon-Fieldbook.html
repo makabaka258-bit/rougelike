@@ -1,0 +1,139 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>守闸人手记 · 溺日之城</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091820;color:#dfe8e6;font:16px/1.85 "Microsoft YaHei",sans-serif;--ink:#efbd80}h1,h2,h3{font-family:Georgia,"SimSun",serif;line-height:1.38;margin:0 0 .45em;text-wrap:balance}h1{font-size:clamp(32px,4vw,58px)}h2{font-size:clamp(24px,2.6vw,34px)}h3{font-size:21px;color:var(--ink)}p{margin:.5em 0 1em;color:#c5d4d7}main,header,footer{max-width:1260px;margin:auto;padding:24px 4vw}header,nav,.row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}header{justify-content:space-between;padding-bottom:10px}nav{border-top:1px solid #31505a;border-bottom:1px solid #31505a;margin:0 auto 24px;padding:10px 0}button,a{font:inherit;font-size:14px;cursor:pointer;color:#f1c38d;text-decoration:none}button,nav a,.pill{border-radius:3px;border:1px solid #35515e;padding:5px 13px;background:#0e242d;color:#c3d4da}a:hover,button:hover{color:white;text-decoration:underline}.on,button.on{background:var(--ink);color:#081723;border-color:var(--ink)}small,aside,label{font-size:13px;color:#91b5bf}label{letter-spacing:2px;color:var(--ink)}.hero{background-image:url(Poseidon-Coast.png);background-size:100% 500%;aspect-ratio:10/3;border-radius:3px;margin-bottom:22px}article{border-left:1px solid #31515a;padding-left:22px}section{margin-top:14px;display:grid;grid-template-columns:1.12fr 1fr;gap:32px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.board{border:1px solid #38535b;border-radius:5px;padding:20px;background:#0e242e;margin:15px 0}strong{color:var(--ink)}summary{cursor:pointer;color:#ebbe85}details,footer{border-top:1px solid #36515d;padding:16px 0}footer{padding:18px 4vw;color:#86a5b0;font-size:13px}svg{display:block;width:100%;height:auto;margin:12px auto;background:#091921}figure{margin:0}figcaption{font-size:13px;color:#98b4b8}hr{border:none;border-bottom:1px solid #30515b}img{width:100%}ol{padding-left:1.3em}li{padding:5px}a:focus-visible,button:focus-visible{outline:3px solid white}@media(max-width:800px){section,.grid{grid-template-columns:1fr;gap:12px}main{padding-top:4px}article{padding-left:14px}body{font-size:15px}nav a,button{padding:4px 8px}header{padding:13px 4vw}.board{padding:14px}}@media print{header,nav,footer,button{display:none}body{print-color-adjust:exact}section{display:block}}
+</style>
+<header><label>APOLLO　 /　溺日之城　　12</label><a href="Poseidon-Passage.html">穿城导览</a><a href="Poseidon-Names.html">百地志</a><a href="Poseidon-Atlas.html" target="_blank" rel="noopener">打开交互海图 ↗</a></header>
+<main><nav id="nav"></nav><a class="pill" style="display:block;margin-bottom:9px;color:#ffc895" href="Poseidon-Harbor.html">钟庭与桅海　 /　从衔日渡头到鲸眼 · 20 处战场　↗</a><a class="pill" style="display:block;margin-bottom:9px;color:#ffc895" href="Poseidon-Outer.html">鲸瞳外城　 /　鲸眼导览 · 三条入城路与八处战场　↗</a><a class="pill" style="display:block;margin-bottom:9px;color:#84e0cf" href="Poseidon-Deep.html">守夜三环　 /　18 处场地 · 三座归潮升井　↗</a><a class="pill" style="display:block;margin-bottom:12px;color:#ffc480" href="Poseidon-Ribs.html">肋城　/　悬舟肋城　 ·　18 处场地与 37 波演练　↗</a><div id="view"></div></main>
+<footer>乙线关卡设计　·　场景为概念美术，机制为白盒提案。地图中的实际连线与当局敌群以交互海图为准。<br><a href="#sources">查阅依据及验收标准</a>　 /　<a href="Poseidon-Coast.png" target="_blank">五区原画</a></footer>
+<template id="research"><label>创作依据　/　制作验证</label><h1>哪些来自古代，哪些属于这座城</h1>
+<div class="board"><h3>全章规则　/　谜题永远可以绕开</h3><p>首访仍需两枚战斗守门印和两层统领防线。所有机关都能退出。07、19、31、32 不解时走原有道路。每区第一枚铜版消去一道升井前的险段，其余铜版积累工钱。三处定音只开近道。终谱不解也能去 36 和 55，额外剧情只看守闸人物证。</p><p>静室前依次为圣城侧喷、船冢逆浪、骨都落水。每段设两处干台，先以水痕预告方向 1.5 秒，水流 1 秒，歇 3 秒。35 去 55 的泄水渠另外出现一次往返浪，两岸设连续步道。失败推回最近干台，扣 6% 生命且保底 1 点，无限重试。连续失误两次自动放下护栏，允许沿墙走过。抵达后该段本局停止。实际关卡验证前每段暂计半分钟。</p><p>旧机关每处 1 枚、铜版每块 1 枚、定音每处 2 枚、终谱 3 枚，共 22 枚。按完成标志记账。拟在 35 用每累计 5 枚换一次额外祝福选项刷新，按本局已使用次数去重。无谜路线保留全部基础掉落、改造与首胜琴律。图册只显示累计额度，未接入战斗消耗。</p></div>
+<section><article><h3>两位神都记得欠薪</h3>
+<p><a href="https://www.theoi.com/Text/HomerIliad21.html">《伊利亚特》卷二十一 441–457</a>里，波塞冬回忆自己为拉俄墨冬筑墙、阿波罗牧牛，二神却没拿到工钱。<a href="https://www.theoi.com/Text/DiodorusSiculus4C.html">狄奥多罗斯《历史丛书》4.42</a>讲到波塞冬因筑墙之事派海怪侵袭特洛伊。这里把旧日受害者置于掌权人的位置，让阿波罗第二次面对赖账的城市。</p>
+<p><a href="https://www.theoi.com/Text/HomericHymns1.html">《荷马式颂歌·致阿波罗》</a>中阿波罗以海豚形态登上克里特人的船。船冢用一排在浪下时隐时现的弧背延续引航母题。海兽的鲸形、双钟、逆流井、弥拉与九名守闸人均为本项目虚构。巨钟是幻想机械，不能用作断代依据。</p>
+<h3>古希腊的地形和生活</h3><p>圣城取<a href="https://whc.unesco.org/en/list/530/">提洛岛</a>圣地与商港共存的关系，以<a href="https://www.visitgreece.gr/en/mainland/Attica/Sounio">苏尼翁海岬</a>的临海高点布置神庙。柱式和梁部参考<a href="https://www.metmuseum.org/essays/architecture-in-ancient-greece">大都会博物馆建筑资料</a>，礼仪建筑用粗壮多立克秩序，细卷涡留给献礼处，民居仍以木梁和抹灰墙为主。</p>
+<p>船冢的斜坡和侧道参考<a href="https://chronique.efa.gr/?id=2975&amp;kroute=report">比雷埃夫斯港船棚发掘报告</a>。外城把<a href="https://whc.unesco.org/en/list/393/">德尔斐圣地与山岩的关系</a>移到骨壁上。各地跨地域、跨时代取材，不作单一遗址的复原。</p></article>
+<article><h3>电影、游戏与小说</h3><p>从电影<a href="https://www.criterion.com/current/posts/841-jason-and-the-argonauts">《杰逊王子战群妖》</a>的青铜巨人段落取尺度问题。我们的答案是先让人走过“石桥”，再从背面看清它是眼骨。<a href="https://www.ubisoft.com/en-sg/game/assassins-creed/news/48xoxZPLb5aiXVrQMT9Q2/discovery-tour-ancient-greece-now-available">《发现之旅·古希腊》</a>启发了战斗之外的参观顺序，先看工序再辨认遗物。<a href="https://rickriordan.com/book/the-hidden-oracle/">《太阳神试炼》首卷</a>提供失势神明向人求助的视角。这里让一件凡人造的工具解决问题。</p>
+<h3>斜俯视下的制作约束</h3><p>概念长卷用远景校准形状。实机固定原有斜俯角，在落脚点前方让出上方约四分之一画面，展示钟脚、帆影、眶缘、舟底或上升水滴。看不到远景时用地面剪影接续。前景遮挡玩家、危险区或出口就成组淡出，楼上轮廓不参与本层锁定。地面危险始终压过反光、灯影与粒子。</p>
+<p>方向靠缺口和纹样，颜色只做辅助。每区安排一处无粒子、低反差、低声压的停靠点。长亮水线只在外围，雷闪禁止全屏增白。首胜后停用海神的琴律回响。钟室的机械回斩仍由钟摆触发，以实体摆臂区分。</p></article></section>
+<div class="board"><h3>白盒验收计划　/　尚未实测</h3><ol>
+<li>先在 01、13、25、62、80 各搭一屏方块，关掉地名、调成灰度，随机展示 3 秒。首轮招募 8 人，每区至少 6 人能指出所在城区，失败先改剪影。</li>
+<li>互换前后入口，按 82 → 87 → 83 与反向各走一次，用两套武器、关闭音效再测。检查最低视野下射手预警、笼影与扇区边界。不得出现镜外首击、无法退出的夹角或不可避免的二连伤。</li>
+<li>先跑 27182，再抽巡逻换位种子。每次标记第一次识别改造的位置、主动绕路比例、装配后首次成功使用和支线耗时。与只显示原奖励的版本轮换次序。若一件总被弃选，先核对触发可读性和下一区的适用敌人。</li>
+<li>连续体验 30 分钟后再问三件事。哪处看得累，为什么守闸人与海神的碑文矛盾，记不记得哪条路能回驿站。记录原话和位置。剧情需要靠朗读碑文才能理解时，先补实体证据。</li></ol></div>
+</template>
+<script>const cities=[
+['双钟圣城','在钟声之间开市','不等高双钟','01 — 12   /   37 — 42','e9c180','浅蜜灰岩 · 赤陶檐口 · 橄榄银叶','从 01 看见大钟脚浸在海里，小钟的舌头却缠着旧布。走到 02，卖盐人留在石板上的秤砣只在第一声震动，第二声沿井壁传下来。','岬角上的多立克短柱撑住横梁。港边的细柱廊只盖单坡瓦顶，远处两座岛之间留一线亮海。玩家走到 04 才看清湿钟背后的粗索向下延伸。','看地面。干路铺方石，没入水中的老市集改用细条砖防滑。钟影只落在外缘。09 的遮阳席压低高光，听见陶片在风里轻碰。','盐商用陶片给值夜工记工钱。小孩画的九只碗挤在工名之间，最后一只缺口朝左。王令刻在后来补上的石条上，盖住半行工名。','从 12 回头只见两根长柱的倒影。重返时小钟上的布多了一处晒干的白盐印。','01 码头 / 02 双钟 / 04 钟楼 / 09 盐市 / 12 梯口'],
+['折桅之海','船为什么朝向陆地','斜桅与一角黄帆','13 — 24   /   43 — 48','d5b37d','湿柏木 · 青黑海蚀岩 · 黄麻帆','13 的甲板在脚下起伏，远处岩拱保持静止。16 的断桅斜穿岩拱，帆上那块三角补丁被风拉直。18 的船首金眼下方，浪缝中出现一个更大的空眼眶。','平行船棚斜坡直入水下，两侧留窄步道。民船的木肋朝天，军船的撞角却齐齐朝岸，像一道关门的梳齿。视野尽头是岛间雨墙和一小块晴天。','水沫只画在可走板材以外。朝外的缆绳用粗结，回港方向是平结。进入 22 灯光收成一道舱缝，雨声换成船腹的闷响，24 再见漫射水光。','14 有人把桨拆成短梯。18 军令封蜡还在，舷侧的栓却是从船内锯断的。港工私放过一条船。','退潮时，两排短脚印沿滑道走向水里，尽头只有一双成人脚印折返。涨潮时用水下两串浮起的软木提示同一条线。','13 渡口 / 14 船坞 / 16 主桅 / 18 旗舰 / 24 潜钟'],
+['鲸瞳外城','在眼里看一场落日','鲸眼环剧场','25 — 36   /   49 — 54','f5a578','磨白骨面 · 铁红坐阶 · 海蚀绿铜','从 25 的暗瞳孔出来，先认出 18 那枚插进眼眶的金眼撞角。沿阶上行，镜面把海平线送入骨窗。镜子裂开处有两轮不重合的夕阳。','让支挡墙顺坡弯折，剧场坐阶沿眶缘逐级升高。公共柱廊的梁头用齿状骨楔填平磨损。远处只有被眼眶裁成椭圆的海与小帆。此处海面是引光井的反射。','阶沿断成短节指向侧门，整条连贯的弧线朝内。28 用软木塞住发声孔。31 只保留心室缓慢的明暗变化，地板和镜头都不随它起伏。','28 坐阶背面刻着修墙工名。30 的颂功碑说海神独自托住全城，背面却嵌着和坐阶同号的工钱陶片。重力把两块松动的石板磨出一道月牙。','35 里传来王座上的回浪。永久归还琴律后迟来的第二声消失，即使本局没有装备琴律。36 的真实海浪依旧。','25 眼庭 / 28 乐堂 / 30 大殿 / 31 心室 / 35 静室 / 36 王座'],
+['悬舟肋城','谁替死者放下了船','肋拱间的悬舟','56 — 73','de876c','赭红麻棚 · 粉垩墙 · 细长青铜链','56 的第一根巨肋遮住海，第二根下悬着一艘送葬小舟。62 从舟底经过，能数清里面补过的木钉。72 从窗里再看，船上有一枚磨损的儿童手印。','工匠把窄屋一面凿进骨壁，另一面朝内院开廊。织工住高处借风，炉匠借中街排热，鳃缝的穷户接冷凝水。三层灯火依次被肋骨切开，最远处只留炉烟。','高街是绳结投影，中街有车辙，低街沿墙刻水线。60 让灯罩投出长而静的暖面。72 停掉锻打，隔窗能听到远处在分碗。','64 的欠款被改写成“已献神”。72 九只小碗中有一只缺口朝左，碗底粘着封蜡。73 宣判偷船者有罪，判词上的船重却恰好多出九个孩子的重量。','先到法庭就会怀疑船夫，先到救济院则会注意秤杆被人挪过。重返时绞架的空钩与远处的小舟在同一直线上。','56 门 / 60 守灯人小院 / 62 街口 / 64 钱庄 / 72 救济院 / 73 法庭'],
+['守夜黑渊','最后一班没有散工','无声的逆流水柱','74 — 91','76d9cf','黑色火山岩 · 铜绿钟壳 · 乳白灯油','进入 74、75、76、77、78 或 86，先看见水滴从脚边朝上飞，走近外环缺口才看到整根逆流水柱。对岸一排细小的灯在水柱后依次熄灭。','外圈是观测与书库，中圈沿等高线排墓龛、牢格和窑口，内圈把巨大的锚链埋进玄武岩。上方开一口圆井，只有岩层断面受光。灯线沿弧边排列，进深靠明度区分。','外圈一道刻槽、中圈两道、内圈三道。水柱在战斗时降亮并静止边缘，地面永远比井底亮。80 以一块干地和缓慢呼吸声让耳朵休息。活动营地搬迁时只搬火盆和编席。','82 墓灯的封泥上没有死期，只有开工的日子。87 最里层的门闩朝内。83 铜钟上只有一半积盐，另一半被人在水下敲亮了。','支线集齐后回到 80，压差表下的小铜针敲了九下。镜头不切。水柱里九个曾被误认成亡灵的小影子，原来是浮起来的木桨。','80 驿站 / 82 墓道 / 87 牢城 / 83 钟室 / 91 脊髓']
+];
+const story=[
+['造堤时','鲸骨卡在两座岛之间，替港口挡了第一场风暴。海神教工人把鲸肋做成承重拱，阿波罗给绞盘工定下两拍。第一拍一齐拉，第二拍松手换班。城里人说，懂得停手的神才知道绳子有多重。'],
+['封港令','十年前，骨缝进水。波塞冬拿走琴律，让第一拍永远重复，拉住内海的闸门。神庙和高街保住了，底街的积水却无处可去。司库把守闸工的报酬改列为献祭。九名船工拒绝再等下一班。'],
+['谁动了钟','领工弥拉把缺口碗扣在钟壁上，听出海神两次回响间的空隙。船工用停发工钱的铜片做了棘爪，把九个孩子装进送葬船。有人从里面闩上值守间，替他们守住最后一轮闸。'],
+['阿波罗的手','阿波罗在墓道捡起一块压出琴弦纹的铜片。失去神力后，他得用两只手才能提起配重。他看着沟槽里的血锈，把手从绳上松开。那一小段静默，正是工人自己补回的第二拍。'],
+['两个结局可以分开看','收齐支线物证，能确认九人自愿留下。在 55「那日潮未至」能看见小船载着孩子离港。走泄水渠或光梯均可。带着三件物证抵达，倒影里其中一个孩子把缺口碗翻过来，底面是弥拉的名字。主角无需替她解释。']
+];
+const mods={
+82:['守灯扣','闪避攻击首个命中点留下灯影。2.5 秒内下一次变形斩把灯影旁 2.5 米内至多三名普通敌人向灯心牵引 1.5 米。','引到墙边再换形，腾出中路。牵引不造成伤害，不穿墙，不拖动精英或首领。灯影出现即进入 7 秒冷却，只能存在一枚。','一块带灯油的工钱铜片。九盏灯刻着同一天开工的记号。'],
+83:['哑舌楔','变形斩命中后获得一枚铜楔，保持 4 秒。下一次闪避在起点留下一片挡板，截停一枚普通敌人的直线投射物。','挡板宽 2 米，持续 1.2 秒。获得时起算 8 秒冷却，不叠层。不反弹，不拦截地形、精英和首领招式，不额外恢复闪避。','用来卡钟舌的铜楔。背面刻了九道短划，长划与缺口碗的弧度吻合。'],
+87:['内闩的拓片','清场取得证物，保留原有祝福。','不占改造位。无论从哪侧进入，都能从笼门内看到磨亮的插销。','闩槽的磨痕在室内。守闸工能出去，却选择把追兵关在门外。']
+};
+if(typeof module!=='undefined')module.exports={cities,story,mods}
+
+// Coordinates in metres from NW. Player approaches S, other entries use a vestibule.
+const rooms=[
+[82,'万灯空龛道',28,22,'把第一盏灯带离中线','来路的细火盆逐渐变矮。末端两排灯之间，能看到一个比其他龛位低一截的空位。','两座整石墓龛挡投射，不能破坏。两只油罐受两次玩家普攻后碎裂，留下直径 3 米、持续 3 秒的油面。无火时只留下油迹。','每波的第一名东侧追兵提灯。锁定脚点后，灯影先收再放，1.4 秒后形成半径 2.4 米、持续 3 秒的亡魂区。提灯者提前倒下则取消。与油面重叠才点燃，普通敌人滞留 1 秒倒地，残血可被烧死。玩家每次着火只扣一次生命，先试 8%。','全灭后灭火。旋转空龛背板，灯油里的铜扣掉进手心。去 87 的门缝里有一块被勾住的红布。',[[5,7,4,3],[19,12,4,3]],[[10,5],[18,17]],[[22,6,2.4],[6,15,2.4]],
+[['西 3 追／东 2 追／北 2 射','先放东侧提灯者，西门晚 0.6 秒，北台晚 1.8 秒。对准东墙的油罐引灯，绕右龛切北台。','E2 W3 N2'],
+['北 3 追／东 2 追／西 2 射','提灯者沿下半场切入。先向西南引灯，龛后等第一轮箭过，再走中线。提灯者阵亡后本波不补。','N3 E2 W2']]],
+[87,'内闩潮牢',32,24,'读懂笼影的反向运动','守卫在笼外，值班表却钉在笼内。地面两道磨白的弧线在进入射程前就能看清。','砖墩永久挡箭。两只木制止动销各受一次玩家重击或两次普攻后，最近的笼停在轨道中点。笼子只挡飞矛，经过玩家时不夹人。','笼心在两条横轨上反向移动，单程 4 秒，锁定前显示终点虚影。东北三孔先亮 1.8 秒，再向西南平行齐射。笼影和砖墩挡矛。普通敌人被钉向墙边可直接淘汰，玩家单轮最多扣 12%，精英只短暂硬直。','清场后停笼，插销始终能从笼内推开。看见水位线以上的九个手印。通往 83 的钟绳浸在浅水里。',[[5,6,4,3],[23,15,4,3]],[[9,16],[23,8]],[[12,9,2],[20,15,2]],
+[['西 3 追／东 3 追／北 2 射','先演示空笼往返。第一轮插矛只打无人外沿，接下来实射。两侧追兵相隔 0.8 秒，北台再晚 1 秒。','W3 E3 N2'],
+['东 5 追／西 2 射','东门分 3、2 两拨，相隔 1.2 秒。用下笼截住斜矛，在两拨之间打掉一根销。','E5 W2'],
+['西 4 追／北 2 射／东 1 鲸骨重卫','重卫独自亮肩 1.35 秒后横扫，余波消退 0.8 秒后开西门，北台再晚 1.2 秒。横扫和余波期间禁止发矛，随后重新预警。','W4 N2 E1']]],
+[83,'半潮哑钟室',28,22,'让敌人的斩击落在空处','入门只看到一个半圆。沿干燥的钟唇走到背面，才发现脚下踩着一口倒扣的大钟。','残钟两翼永久挡射。两个陶制浮筒各能被两次普攻击碎，使同侧浅水外退 2 米，露出近路。地面刻痕始终保留。','北侧钟摆先投下轮廓，1.6 秒后扫向锁定方位。湿钟唇在 1.8 秒后原位重放一次，不重新瞄准。把普通敌人留在扇内可击落入泄水口，玩家被推回内沿并扣 10%，同一对斩最多受伤一次。精英和玩家不会坠亡。','清场后从钟舌取下铜楔，干钟第一次迟了一拍才响。顺另一侧楼梯去 81。折返时照样能取得刻片，已领过的不会重发。',[[5,8,4,4],[19,8,4,4]],[[5,16],[23,16]],[[14,4,11],[14,4,11]],
+[['北 3 追／西 2 追／东 2 射','只演示一次单斩，再展示双斩。东台等第二次斩完再开始射击。沿西翼破浮筒，观察干地露出的路线。','N3 W2 E2'],
+['东 3 追／西 1 射／北 1 鸣潮祭司','东门先开，祭司晚 1.2 秒，西台最后开。铜杖亮起 1.6 秒内可打断护盾。护盾读条时暂停新一轮钟摆，不中断已预警的斩。','E3 W1 N1']]]
+];
+if(typeof module!=='undefined')module.exports=rooms
+
+rooms.unshift([75,'紫盐观星台',28,22,'把追扑引到星轨之外','落地先见一盏投影星图的小灯。转动的镜面把守灯扣的三爪影子投在墓道门楣上，三粒散盐随着灯摆聚到一起。','两座厚石镜背挡箭也截断星轨。两面薄盐镜各承受两击，破碎后关闭相邻光束，代价是失去一次烫伤追兵的机会。碎盐留在地面，不妨碍翻滚。','先点亮刻槽 1.5 秒，再沿槽射光 0.7 秒。第一波只亮上轨，第二波先下后上，间隔 2 秒。每次受光玩家扣 6%，普通敌人连续两次灼伤后倒地，残血可击杀。镜兽回扑撞上镜背会硬直 0.7 秒。','灯座下的铜印上画着向心的三支箭。去墓道之前就能查看守灯扣的牵引效果。反向过来时可以借星轨试着聚敌。',[[8,5,3,4],[17,13,3,4]],[[23,7],[5,15]],[],
+[['西 3 追／东 2 追／北 2 射','先让上轨亮一轮。西门先开，东门晚 0.6 秒，北台在熄光后才瞄准。穿过下方空地，借左侧镜背接近射手。','W3 E2 N2'],
+['北 3 追／西 1 射／东 1 失心镜兽','镜兽先入场。背鳍亮起到回扑结束前暂停点亮星轨。1.3 秒后垂直换向。回扑结束再放北门，西台晚 1 秒。','N3 W1 E1']]]);
+rooms.push([78,'初阳盾龛',32,24,'站在盾影里接第一支矛','浅金光从龛顶小孔射下。几块旧盾护着一只装铜楔的木匣，长长的矛影指着钟室。反向抵达时能看见木匣背面的防箭槽。','两排碎盾底座是固定掩体。两只断轴上的圆盾各受两次普攻后向北倾倒，挡住一条枪道。倒盾不再挡横向箭，倒下时压倒附近普通追兵。','枪道在地面留下逐渐缩短的矛影，1.6 秒后落枪。第一波仅左，第二波仅右，第三波左右交替，间隔 2.4 秒。钉住普通敌人 1 秒，低血量可处决。玩家每轮最多扣 9%。左、右和中路保证至少一条全程可走。','清场后沿枪影发现哑舌楔图样。反向进入时，先让箭手试射，区分能被铜楔挡掉的箭与只能靠走位避开的天落矛。',[[6,8,5,3],[21,8,5,3]],[[12,16],[20,16]],[],
+[['西 3 追／东 3 追／北 2 射','西门先亮，东门晚 0.8 秒，北台等示范落枪结束后射击。可以贴左侧底座等追兵聚集。','W3 E3 N2'],
+['北 5 追／东 2 射','北侧分 2、3 两拨，间隔 1.5 秒。东侧在第二拨抵达中央后开火。借右座挡箭再向中线引枪。','N5 E2'],
+['东 4 追／西 2 追／北 2 射','东门先开，西门等第一次落枪才开。北侧两名射手错开 1 秒。两侧圆盾都已倒下时改为中路推进，不追加落枪。','E4 W2 N2']]]);
+
+const $=i=>document.getElementById(i);
+let wave=0,broken=0,showHit=1;
+const tabs=[['city','长卷'],...cities.map((c,i)=>['c'+i,c[0]]),['story','隐藏故事'],...rooms.map(r=>['r'+r[0],r[0]+' '+r[1]]),['mods','支线奖励'],['sources','考据与验收']];
+const chip=(id,name)=>'<a class="pill" href="#'+id+'">'+name+'</a>';
+function sector(i){
+ let [n,title,mark,nums,ink,palette,reveal,space,rest,clue,returning,path]=cities[i];
+ document.body.style.setProperty('--ink','#'+ink);
+ return '<div class="hero" role="img" aria-label="'+mark+'" style="background-position:50% '+i*25+'%"></div><label>0'+(i+1)+'　/　'+n+'　　 '+nums+'</label><h1>'+title+'</h1><section><div><h3>'+mark+'</h3><p>'+reveal+'</p><h3>地形与建筑</h3><p>'+space+'</p><aside>'+path+'</aside></div><article><h3>'+palette+'</h3><p>'+rest+'</p><h3>居民留下的证词</h3><p>'+clue+'</p><p>'+returning+'</p></article></section><hr>'+chip(i===4?'r82':'c'+(i+1),i===4?'深入墓道 →':'下一城区 →')+'　'+chip('story','把证物连在一起');
+}
+function drawing(r){
+ const [id,n,w,h,,,,,,solid,pots,hits,steps]=r;
+ const col='#eac286',red='#fc907b',mint='#81dace',blue='#a4cbf1';
+ const rect=(x,y,a,b,c,d='none')=>'<rect x="'+x+'" y="'+y+'" width="'+a+'" height="'+b+'" fill="'+c+'" stroke="'+d+'" stroke-width=".09" rx=".16"/>';
+ const text=(x,y,t,c=col,s=.87)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+s+'" font-family="Microsoft YaHei,sans-serif" fill="'+c+'">'+t+'</text>';
+ const circle=(x,y,r,c,d)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="'+d+'" stroke-width=".12"/>';
+ const line=(x,y,a,b,c,t=.11)=>'<path d="M'+x+' '+y+'L'+a+' '+b+'" stroke="'+c+'" stroke-width="'+t+'"/>';
+ let svg='<svg aria-label="'+n+'第'+(wave+1)+'波俯视图" viewBox="-2 -2.6 '+(w+4)+' '+(h+5)+'">'+rect(0,0,w,h,'#132d36','#7d9e9c');
+ for(let x=2;x<w;x+=2)svg+=line(x,0,x,h,'#23434a',.04);
+ for(let y=2;y<h;y+=2)svg+=line(0,y,w,y,'#23434a',.04);
+ if(id===75&&showHit){
+  if(!broken){svg+=line(23,7,11,7,red,.38);if(wave)svg+=line(5,15,17,15,red,.38)}
+ }
+ if(id===78){
+  for(let x of wave===2?[12,20]:wave?[20]:[12]){
+   if(showHit)svg+=rect(x-1,3,2,broken?10:16,'#d8765944',red)
+  }
+  if(broken)for(let x of [12,20])svg+=rect(x-1.6,13,3.2,3,'#655339',col)
+ }
+ if(id===83){
+  svg+=rect(0,12,broken?2:4,7,'#285066')+rect(w-(broken?2:4),12,broken?2:4,7,'#285066');
+  if(showHit)svg+='<path d="M14 4L5 10.32A11 11 0 0 0 23 10.32Z" stroke="'+red+'" fill="#e7765644" stroke-width=".12"/>'+text(14,11,wave?'原位回斩':'钟摆示范',red);
+  svg+=circle(14,4,.86,'#694931',col)+text(14,4.33,'钟')
+ }
+ if(id===82&&showHit){let [x,y,a]=hits[wave];svg+=circle(x,y,a,'#ef795639',red)+text(x,y+.3,'灯',red)}
+ if(id===87){
+  if(showHit)for(let k=0;k<3;k++)svg+=line(22+4*k,0,2+4*k,24,red,.15);
+  for(let j=0;j<2;j++){
+   let x=broken?16:[12,20][j],y=j?15:9;
+   svg+=line(10,y,22,y,blue,.26)+rect(x-2,y-1,4,2,'#23424e',mint)+text(x,y+.3,broken?'停':j?'← 笼':'笼 →',mint)
+  }
+ }
+ solid.forEach(([x,y,a,b])=>svg+=rect(x,y,a,b,'#53646a','#adc6c1')+text(x+a/2,y+b/2+.3,'掩体','#f8f5ec',.77));
+ pots.forEach(([x,y])=>svg+=broken?text(x,y,'×','#718a92'):circle(x,y,.72,'#58392a',col)+text(x,y+.27,id===75?'镜':id===78?'盾':id===82?'油':id===83?'浮':'销',col,.72));
+ svg+=rect(w/2-2,h-4,4,4,'#27544e',mint)+text(w/2,h-1.6,'入场',mint);
+ const doors={N:[w/2,-.8,'北 ↓'],W:[.2,h/2,'西 →'],E:[w-.2,h/2,'← 东']};
+ for(let g of steps[wave][2].split(' ')){let [x,y,k]=doors[g[0]];svg+=rect(x-1.75,y-1,3.5,1.65,'#5b3631')+text(x,y+.2,k+g[1],'#ffceae',.78)}
+ return svg+text(w/2,h+1.6,'南　·　折廊入口',mint)+'</svg>'
+}
+function plan(r){
+ let [id,n,w,h,title,arrive,cover,kill,end,solid,pots,hits,steps]=r;
+ let [line,move]=steps[wave];
+ const lead=id===75?'锻材与守灯扣图样':id===78?'金币与哑舌楔图样':mods[id][0]+'　 /　'+mods[id][3];
+ const next=({75:'r82',82:'r87',87:'r83',83:'r78',78:'story'})[id];
+ const toggle=(s,a,k)=>'<button class="'+(k?'on':'')+'" onclick="'+a+';redraw()">'+s+'</button>';
+ return '<label>黑渊　 /　首局狂潮　27182　 ·　 '+w+' × '+h+' m</label><h2>'+id+'　'+n+'　·　'+title+'</h2><section><figure><div class="row">'+steps.map((x,i)=>toggle('第 '+(i+1)+' 波','wave='+i,wave===i)).join('')+toggle('危险区','showHit^=1',showHit)+toggle('破坏后','broken^=1',broken)+'</div>'+drawing(r)+'<figcaption>每格 2 米。铜色为可破坏物，灰色为固定掩体，红色为示例攻击范围或射线。门旁数字为本波入场总数。破坏后预览两件都被击碎的状态。北在上，西北角为原点。</figcaption></figure><article><h3>'+line+'</h3><p>'+move+'</p><h3>掩体与破坏</h3><p>'+cover+'</p><h3>地形威胁</h3><p>'+kill+'</p></article></section><div class="board"><h3>从入门到清场</h3>'+arrive+' '+end+'<p>额外发现　'+lead+'</p>'+chip('mods','改造规则')+'　'+chip(next,id===78?'故事揭晓':'下一间 →')+'</div><details><summary>白盒坐标和作战约束</summary><p>掩体左上角及宽深（米）　'+solid.map(a=>a.join(' / ')).join('　、　')+'。破坏物中心　'+pots.map(a=>a.join(' / ')).join('　、　')+'。破坏物半径 0.72 米。所有外部接点经折廊接南侧安全台，门外保留回头标识，清场后重新分流。上图先验证战斗空间，门外廊道需按种子布置。</p><p>追为近战追兵，射为远程先知。门口亮纹 1 秒后首名入场，追兵同门错开 0.32 秒，远程就近上台。玩家半径 4 米内的刷新点等待腾空，持续 2 秒无空位则改用最远开门并重播预警。每波清空后留 2.5 秒，危险残留结束再起计，场内最多两名远程同时瞄准。</p><p>以上坐标、波次和精英限定在 27182 狂潮。其他种子的普通房可能换入巡逻精英，应从最远门留出单独先手，禁止和初次地形教学重叠。绝潮新增波次仍需单独设计。</p></details>'
+}
+function display(id){
+ if(/^c[0-4]$/.test(id))return sector(+id[1]);
+ if(id.startsWith('r'))return plan(rooms.find(r=>r[0]===Number(id.slice(1))));
+ if(id==='story')return '<label>十年前　 /　原创故事提案　·　含剧透</label><h1>没有散工的九个人</h1><div class="hero" style="background-position:50% 75%"></div><div class="grid">'+story.map(([a,b],i)=>'<article><h3>0'+(i+1)+'　'+a+'</h3><p>'+b+'</p></article>').join('')+'<article><h3>缺口朝左</h3><p>不读碑文的玩家也能凭缺口和九道凹槽把物证认作同一组。先来钟室，看到的是被破坏的设备。先去牢城，再看铜楔，才知道那道裂痕救过人。每段可以单读。</p>'+chip('r82','去找第一件证物')+'</article></div>';
+ if(id==='mods')return '<label>来自船工的手艺　/　不占神力槽</label><h1>工钱的另一种用处</h1><p>种子 27182 两端为 75、78。其他种子下两端可能是营地或接向别处，跟随 82 ↔ 87 ↔ 83 三站即可。<br>从 80 的驿站布告或海图「守闸人」查看两件改造。每个房间单独给回报，两个方向都能完成。无需返回驿站交差。</p>'+[82,87,83].map(i=>'<div class="board"><h3>'+i+'　'+mods[i][0]+'</h3>'+mods[i][1]+'<p>'+mods[i][2]+'</p><aside>'+mods[i][3]+'</aside>'+chip('r'+i,'查看场地')+'</div>').join('')+'<h3>一件就能带走</h3><p>每局按首次清场结算，82、87 保留原祝福，83 保留遗骨刻片。额外改造共用一个位置，先拿的自动装备，后拿的入袋。仅在清场后切换，切换清除临时效果，冷却按各自剩余时间继续。死亡清空改造和冷却。三件证物按存档永久记录，新建海图重置。</p><p>长柄镰与弓可借牵引把散兵重新拉进扇形箭，双刀与琴可以留下挡板再贴近远程。两项都无需琴律。首领单挑时不生成牵引目标或可挡的普通飞矛。血量、伤害和神力归属不改动。</p><p>在海图中依次查看 82、87、83。先走到一端，打开「守闸人」使用相邻出口。可测试换装、证物、阵亡、重读和 80／55 追加文字。不解题也能经 35 泄水渠找到 55 的后续。前述战斗效果、布告、物件演出仍待实现。</p>';
+ if(id==='sources')return document.getElementById('research').innerHTML;
+ return '<section><figure><img src="Poseidon-Coast.png" alt="从爱琴海港到守夜黑渊的五段概念长卷"></figure><div><label>五个城区　 /　一个失落的节拍</label><h1>守闸人手记</h1><p>从岸上的第一口钟，到海底最后一口钟，跟着一根绳走进鲸骨里的城。</p>'+cities.map((c,i)=>'<a style="display:block;border-top:1px solid #334a50;padding:11px 0;color:#'+c[4]+'" href="#c'+i+'">0'+(i+1)+'　'+c[0]+'　 /　'+c[2]+'　↗<br><small>　　 '+c[5]+'</small></a>').join('')+'<div class="board">先看五区，再走一条支线。<p>首局 27182 狂潮合计 58 间战场、112 波、597 名敌人（含 32 名精英）。切换波次、危险区与破坏状态可对读场地图。</p>'+chip('r75','75 → 82 → 87 → 83 → 78')+'　'+chip('mods','武器改造')+'</div></div></section>'
+}
+function redraw(){
+ let id=location.hash.slice(1);if(!tabs.some(t=>t[0]===id))id='city';
+ document.body.style.setProperty('--ink','#eec592');
+ $('nav').innerHTML=tabs.map(([a,b])=>'<a '+(id===a?'aria-current="page" class="on"':'')+' href="#'+a+'">'+b+'</a>').join('');
+ $('view').innerHTML=display(id)
+}
+window.onhashchange=()=>{wave=broken=0;showHit=1;redraw();window.scrollTo(0,0)};redraw()
+</script></html>

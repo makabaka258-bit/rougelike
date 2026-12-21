@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>井驿环行 · 溺日之城</title><style>
+*{box-sizing:border-box}body{color:#f1ebd9;font:15px/1.7 "Microsoft YaHei",sans-serif;background:radial-gradient(ellipse at top left,#153940,#061920 72%);max-width:1570px;width:94%;margin:auto;padding:0 0 50px}header,.line,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.line,header{justify-content:space-between}header{border-bottom:1px solid #395356;padding:14px 0;margin-bottom:24px}a{color:#9ad8c7;text-decoration:none}a:hover{text-decoration:underline}h1,h2{margin:0;color:#ffe2a8;letter-spacing:.07em;line-height:1.35;font:normal clamp(26px,3vw,43px) SimSun,serif}h2{font-size:26px;margin:11px 0}b,small{color:#f4cb86;letter-spacing:.14em;font-size:13px}small{color:#91c7bb}button{font:inherit;font-size:14px;cursor:pointer;border:1px solid #416269;background:#0f3037;color:#f9ecce;padding:7px 13px;border-radius:4px}button:hover,button:focus-visible,button[aria-pressed=true]{background:#e8be7c;color:#132d35}main{display:grid;grid-template-columns:2fr 1fr;gap:24px;margin:17px 0}main>*{min-width:0}.map{position:relative;overflow:hidden}.map img,#overview{width:100%;display:block}.map svg{position:absolute;inset:0;cursor:crosshair;touch-action:manipulation;width:100%;height:100%}input{width:100%;accent-color:#e0b268;cursor:ew-resize;margin:15px 0}#metric{font:20px Georgia;color:#f9d390}#panel{width:100%;display:block;margin-bottom:16px}p{margin:8px 0 14px}footer{color:#aac3c1;font-size:13px;border-top:1px solid #27454c;padding-top:15px}nav{gap:8px}aside{border-left:1px solid #395356;padding-left:20px}#stops{margin-top:14px}#feature{border-top:1px dashed #355659;padding:11px 0;font-size:14px;color:#b7d8d1}output{color:#7fe5cf}.map .cue{pointer-events:none}
+@media(max-width:960px){main{grid-template-columns:1fr;gap:15px}aside{padding:0;border:none}#panel{max-height:480px;object-fit:cover}button{padding:6px 9px}header{margin-bottom:16px}#metric{font-size:17px}.line{gap:8px}}
+</style></head><body>
+<header><b>APOLLO　 /　 巨兽古都　1.8</b><nav><a href="Poseidon-Roofs.html#north">灯市北巷</a><a href="Poseidon-Citadel.html">骨城全景</a><a href="Poseidon-Wards.html">街区图</a><a href="Poseidon-Passage.html">沿岸试走</a><a href="Poseidon-Atlas.html">全章海图</a><a href="Poseidon-Study.unitypackage" download>Unity 样板 ↓</a></nav></header>
+<div class="line"><div><small>守夜黑渊　 /　从潮牢的另一侧归来</small><h1>井驿环行</h1></div><nav><button id="guides" onclick="toggle()">隐藏引路线</button><a href="Poseidon-WardLoop.png" target="_blank">查看原图 ↗</a></nav></div>
+<main><section>
+<div class="map"><img id="overview" src="Poseidon-WardLoop.png" alt="回流井驿和退水空坛在潮牢后方的山坡上"><svg id="layer" viewBox="0 0 1600 900" aria-label="点击图上任意路段定位"></svg></div>
+<input id="range" type="range" aria-label="行走距离" min="0" step="any" oninput="pause();paint(+this.value)">
+<div class="line"><nav><button id="play" onclick="play()">沿路走一圈</button><button onclick="advance(-1)">上一站</button><button onclick="advance(1)">下一站</button></nav><div id="metric"></div></div>
+<nav id="stops" aria-label="路段"></nav>
+</section>
+<aside><a id="large" target="_blank" rel="noopener"><img id="panel" alt=""></a><small id="status"></small><h2 id="name"></h2><p id="story"></p><div id="feature"></div><a id="place">查看对应街区的地面和绕行路线 ↗</a></aside></main>
+<footer>拖动标尺，或点击全景定位。金线按 Unity 场地坐标投影，图上的行走点用于观察路线。近景为定点机位，演示不含可操控角色。井驿前往空坛为单向，上一站仅回看。主线仍可沿海向东过桥或走浅滩。</footer>
+<script>
+const points=[[0,-6,-0.75],[0,3,-0.75],[0,9,-0.75],[0,13,-0.75],[2,18,-0.5],[2,23,-0.25],[0,28,0],[0,36,0],[0,48,0],[-8,48,0],[-17,48,0],[-23,48,0],[-26,49,0],[-32,54,-0.375],[-38,57,-0.75],[-46,58,-0.75],[-58,60,-0.75],[-69,62,-0.75],[-68,54,-0.75],[-62,45,-0.75],[-55,45,-0.75],[-46,41,-0.75],[-39,35,-0.75],[-35,29,-0.75],[-29,26,-0.75],[-23,18,-0.75],[-20,12,-0.75],[-18,7,-0.75],[-17,2.3,-0.75],[-12,2.3,-0.75],[-2,2.3,-0.75],[0,-2,-0.75],[0,-6,-0.75]],dist=[0];
+for(let i=1;i<points.length;i++)dist.push(dist.at(-1)+Math.hypot(...points[i].map((n,j)=>n-points[i-1][j])));
+const total=dist.at(-1),$=id=>document.getElementById(id);
+const stops=[
+[0,87,'Cell','潮牢前院','从洗衣院望向牢门，九道掌印在门里。闩板向左移过，头顶还挂着一截没收起的铁链。','主街从左右横穿。向北看门后的水沟，沿着夹道进入旧驿路。'],
+[2,87,'Channel','闩孔夹道','码头换班时，送饭的人和挑水的人曾在两侧让路。右手的石柱倒下以后，断面上露出旧水位。','侧墙先收紧再打开。水线与淡青色铺石接替门上的记号。'],
+[6,80,'Relay','回流井驿','三枚铜钱压住了湿透的账簿。井边的绳子垂到一半就斜了，指向西面还在流动的水。','越过晒棚，看向左手。短街尽头，断柱间的浅渠通往祭场。'],
+[11,80,'Spill','溢水渠','水槽的铜皮被一截一截拆走，留下的钉孔逐渐没入石缝。路面随着水流轻轻降低。','从这里顺流前往空坛。沿用海图单向规则，返程走石隙。'],
+[15,88,'Altar','退水空坛','祭坛的半边列柱已经倾倒。盆中仅剩的水勉强盛满掌心，洗衣人的脚印却还在通向海边。','要找回潮牢，先从石盆旁走向低处，再跟着发白的石块向东。'],
+[20,88,'Return','退水石隙','两排石头之间露出鲸骨的截面。站在这里，灯市背后的屋顶比出发时低了一层。','绕开露出地面的骨节，沿两段弯道回到晒衣绳下。'],
+[27,87,'Laundry','洗衣院西口','沿沟听见捶布声，等转过最后一面墙，才认出出发时见过的那排饭碗。','从西侧回到原来的潮牢，不重复结算。朝东北仍可经木桥到钟匠家。']
+];
+function project([x,z,h]){return [800+7.03125*(x+25+z-24)*Math.SQRT1_2,450-7.03125*((z-24-x-25)*.5*Math.SQRT1_2+(h-1)*Math.cos(Math.PI/6))]}
+const px=points.map(project);
+let current=0,m=0,active=false,line=true,frame=0,last=0;
+$('range').max=total;
+$('stops').innerHTML=stops.map((s,i)=>'<button onclick="go('+i+')">'+s[3]+'</button>').join('');
+function paint(v){
+ m=Math.min(total,Math.max(0,v));$('range').value=m;
+ current=stops.findLastIndex(s=>dist[s[0]]<=m+.001);
+ let [k,id,img,name,story,feature]=stops[current];
+ if($('panel').alt!==name){
+  $('panel').src=$('large').href='Poseidon-'+img+'.png';$('panel').alt=name;
+  $('name').textContent=name;$('story').textContent=story;$('feature').textContent=feature;
+  $('status').textContent='0'+(current+1)+'　 /　 07　　　'+id+' · '+({87:'内闩潮牢',80:'回流井驿',88:'退水空坛'})[id];
+  $('place').href='Poseidon-Wards.html#r'+id;
+  [...$('stops').children].forEach((a,i)=>a.setAttribute('aria-pressed',i===current))
+ }
+ $('metric').textContent=m.toFixed(1)+' / '+total.toFixed(1)+' m';
+ let n=1;while(n<dist.length-1&&dist[n]<m)n++;
+ let t=(m-dist[n-1])/(dist[n]-dist[n-1]),[x,y]=px[n].map((a,j)=>a*t+px[n-1][j]*(1-t));
+ let s=line?'<polyline points="'+px.join(' ')+'" stroke="#193b3f" stroke-width="10" stroke-linejoin="round" fill="none"/><polyline points="'+px.join(' ')+'" fill="none" stroke-width="5" stroke="#ffcc71" stroke-dasharray="10 6"/><polyline points="'+px.slice(0,n).concat([[x,y]]).join(' ')+'" fill="none" stroke-width="6" stroke="#61ead4"/>':'';
+ if(line)for(let [i,a] of stops.entries()){
+  let [u,b]=px[a[0]];
+  s+='<g transform="translate('+u+' '+b+')"><circle r="19" fill="#132f31" stroke="#fed484" stroke-width="3"/><text y="9" font-size="25" fill="white" text-anchor="middle">'+(i+1)+'</text></g>'
+ }
+ $('layer').innerHTML=s+'<circle cx="'+x+'" cy="'+y+'" r="23" stroke="#063b38" stroke-width="5" fill="none"/><circle cx="'+x+'" cy="'+y+'" r="24" fill="none" stroke="#fee7ab" stroke-width="3"/><circle cx="'+x+'" cy="'+y+'" r="10" stroke="#063b38" stroke-width="3" fill="#72ffff"/>';
+}
+function pause(){active=false;cancelAnimationFrame(frame);$('play').textContent=m>=total?'再走一圈':'继续走'}
+function tick(t){if(!active)return;if(last)paint(m+Math.min(.1,(t-last)/1000)*6.5);last=t;if(m>=total)pause();else frame=requestAnimationFrame(tick)}
+function play(){if(active)return pause();if(m>=total)paint(0);active=true;last=0;$('play').textContent='停下';frame=requestAnimationFrame(tick)}
+function go(i){paint(dist[stops[i][0]]);pause()}
+function advance(d){go((current+d+stops.length)%stops.length)}
+function toggle(){line=!line;$('guides').textContent=line?'隐藏引路线':'显示引路线';paint(m)}
+$('layer').onclick=e=>{
+ const q=new DOMPoint(e.clientX,e.clientY).matrixTransform($('layer').getScreenCTM().inverse());let best=Infinity,p=0;
+ for(let i=1;i<px.length;i++){let [x,y]=px[i-1],dx=px[i][0]-x,dy=px[i][1]-y;
+  let t=Math.min(1,Math.max(0,((q.x-x)*dx+(q.y-y)*dy)/(dx*dx+dy*dy)));
+  let delta=(q.x-x-dx*t)**2+(q.y-y-dy*t)**2;if(delta<best){best=delta;p=dist[i-1]+t*(dist[i]-dist[i-1])}
+ }
+ paint(p);pause()
+};
+paint(0);
+</script></body></html>

@@ -1,0 +1,511 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>溺日之城 · 波塞冬章空间图册</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07151d;color:#dde6e5;font:15px/1.6 "Microsoft YaHei",sans-serif;--gold:#f2c580;--sea:#78d8ce;--hair:#28414a}main{max-width:1660px;margin:auto;padding:22px 3vw 40px}header,nav,.row,.tools,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid var(--hair);padding-bottom:17px}h1,h2,p{margin:0}h1{font:600 34px/1.5 Georgia,"SimSun",serif;letter-spacing:4px;color:#f9e5bc}small,.tag{font-size:12px;letter-spacing:1px;color:var(--sea)}header small{letter-spacing:3px}header p,.dim{color:#9bb2b7}button,select{font:inherit;font-size:14px;color:#c6dadc;background:#102731;border:1px solid #33505b;border-radius:4px;padding:7px 13px;cursor:pointer}button:hover,button:focus-visible,select:hover{border-color:var(--gold);color:white}button.on,button.go{background:var(--gold);color:#10202b;border-color:var(--gold);font-weight:bold}button:disabled{opacity:.43;cursor:default}nav{margin:16px 0}nav button{flex:1;text-align:left;padding:11px 16px;font-size:16px}nav b{font:italic 18px Georgia,serif;padding-right:13px}nav span{float:right;font-size:12px;opacity:.82;line-height:26px}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(308px,25%);gap:16px;align-items:start}.sheet,aside,.walk,details{border:1px solid var(--hair);background:#0b202a}.strip,.legend,.tools{padding:11px 16px}.strip{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--hair)}.strip strong{color:var(--gold);font-size:16px;letter-spacing:2px}.strip span,.legend{font-size:13px;color:#adc5c7}.legend{justify-content:space-between;border-top:1px solid var(--hair)}.legend b{font-size:16px;margin-right:7px}#map{width:100%;display:block}svg text{pointer-events:none;user-select:none}.site{cursor:pointer;outline:none}.site:hover .sig,.site:focus-visible .sig{stroke:#fff;stroke-width:4}.tools{background:#0d242e;gap:8px}.tools button{font-size:13px;padding:6px 11px}.tools label{font-size:13px;color:#9bb2b7}aside{padding:17px 19px;border-top:2px solid var(--gold)}aside h2{font:600 26px/1.6 "SimSun",serif;margin:6px 0;color:#f7e4bf}aside p{font-size:14px;color:#d0dddb;line-height:1.75}aside h4{margin:14px 0 3px;color:var(--sea);font-size:13px;letter-spacing:1px}.stats{padding:8px 0;border-block:1px solid var(--hair);color:#a8bec4;font-size:13px}.exits{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.exits button{padding:5px 9px;font-size:13px}.walk{padding:14px 16px;margin-top:12px}.walk .row{justify-content:space-between}.walk button{font-size:13px}.walk p{font-size:14px;color:#b5cacd;margin-top:5px}#log{color:var(--gold)}details{margin-top:16px;padding:14px 18px;color:#b6cccc}summary{cursor:pointer;color:var(--gold)}details p{margin:10px 0}.inf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;font-size:14px}.inf b{color:var(--sea)}#act{margin-top:12px;width:100%}footer{margin:18px 0;color:#86a1aa;font-size:12px}.mwrap{overflow:auto}#map{min-width:690px}.loc{color:var(--gold)}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}.inf{grid-template-columns:1fr;gap:0}aside{padding:14px}nav span{display:none}}@media(max-width:640px){body{font-size:14px}nav button{font-size:13px;padding:8px 4px;text-align:center}nav b,.strip span{display:none}main{padding:10px}h1{font-size:28px}.tools,.walk,.legend{padding:10px}nav{gap:4px}.legend{justify-content:start}}
+dialog{background:#0b222c;color:#e6e7dc;padding:22px;width:min(740px,96vw);border:1px solid #568781;border-radius:8px}dialog::backdrop{background:#010b12cc}dialog h2{color:#ffda8b;margin:8px 0}#switch button{padding:6px 10px}#labs{border-top:1px solid #23404e;padding:12px 16px}#labs button{font-size:13px}#labs strong{color:#efbf7b}.street{margin:12px 0}#labbody button{min-height:36px}</style>
+<main><p>早期剖面留档　·　<a href="Poseidon-Atlas.html">返回当前海图</a></p>
+<header><div><small>APOLLO　 /　POSEIDON　　✦　　关卡设计稿　02</small><h1>溺日之城</h1><p>沿着同一根钟链，从圣城之巅走到巨兽心脏。</p></div><div><div class="row"><button id="mode">切换至退潮</button><button id="die">模拟阵亡</button><button id="reset">重置推演</button></div><div id="state" class="dim" style="margin-top:8px;font-size:13px"></div></div></header>
+<nav id="nav"></nav>
+<div class="grid"><div>
+<div class="sheet"><div id="strip" class="strip"></div>
+<div class="tools" id="switch"></div><div class="mwrap"><svg id="map" viewBox="0 0 1080 605" xmlns="http://www.w3.org/2000/svg" aria-label="分层关卡图，点选编号查看地点"></svg></div>
+<div class="legend"><span><b style="color:#93b9be">━</b>双向</span><span><b style="color:#edb671">┄</b>待解锁</span><span><b style="color:#7de4d2">━</b>已通捷径</span><span><b style="color:#dc91a1">➜</b>单向通行</span><span><b style="color:#ffdf95">◎</b>所在位置</span><span>谜 · 解锁机关</span></div>
+<div id="labs" class="row"></div><div class="tools"><label for="route">路线预览</label><select id="route"></select><button id="start">从头推演</button><button id="step">下一站 →</button><button id="home">回看当前位置</button></div></div>
+<div class="walk"><div class="row"><strong class="loc" id="where"></strong><small id="progress"></small></div><p id="log" aria-live="polite"></p><div class="exits" id="moves"></div><p id="rules"></p></div>
+</div><aside id="info"></aside></div>
+<details open><summary>纵向剖面　 /　从哪个位置能认出旧路？</summary><div class="mwrap"><svg id="section" viewBox="0 0 1100 235" style="width:100%;min-width:750px"></svg></div><div class="inf"><p><b>从高处预告下一层</b><br>在钟楼看见折帆和鲸眼，再从主桅升回钟楼。让玩家自己认出这两处相隔一段吊索。</p><p><b>让不同路线交叉</b><br>圣城的观众席与骨都的舞台共用一座升降井。跨层捷径只从深处开启，不能从入口直接跳过初探。</p><p><b>重返王座</b><br>归港船笼、深潜线和王座笼依次接通后，重生可走 01 → 13 → 25 → 35 → 36。可用较少的资源立刻重战，或绕路重抽祝福。</p></div></details>
+<details><summary>推演规则与限制</summary><p>这是一张设计图。单击图标查阅地点，下方按钮沿连线行走。到达即视为完成战斗。07、19、31、32 的机关要在该处解开才能改变地图，异地练习只演示效果。立体图点选楼层可突出该层，路线总图可查看通行方向，跨区联系见纵向剖面，跨层出口列于详情和剖面。未重置前，永久捷径双向有效。阵亡回 01，潮位复原，重新分配商人、遭遇和奖励示例。关闭页面不保留测试数据。</p><p>路线预览用金色细线叠加。选择路线后点“从头推演”会重新开始该样例，“捷径重返”会预开三段主升降线。自由行走不受示范路线约束。潮位预览随处可切，实际推演只能在 14、18、19 切换。虚线闭锁捷径从图标注明的一端开启。门前守卫、精英等的战斗细节见关卡设计稿。</p></details>
+<details open id="plans"><summary>局部平面　 /　四处关键空间的灰盒尺寸</summary><div class="tools" id="planbuttons"></div><div class="mwrap"><svg id="plan" viewBox="0 0 1100 495" style="width:100%;min-width:930px"></svg></div></details>
+<footer>乙线关卡设计　·　V0.2　 /　路线与高差示意，非等比例施工图。标高以渡口水面为零，尺寸与时长为待测目标。此页不修改游戏存档。</footer>
+</main><dialog id="lab" aria-label="垂直机关"><div id="labbody"></div></dialog><script>
+const regions=[
+['双钟圣城','钟影之间','盐白大理石 · 铜闸 · 悬崖倒瀑','从日晷看见海底的光。沿钟楼高道或市集低巷绕到巨闸背面，放下通往旧港的悬梯。'],
+['折桅之海','折桅以下','断桅 · 雷雨 · 青铜锚链','两艘军舰夹住一座旋转船坞。操作潮轮改变连接，登上倾斜的旗舰，从它的船腹潜入海床。'],
+['鲸骸古都','鲸骨长明','鲸骨穹顶 · 黑曜石 · 金色弦痕','沿巨兽脊柱找到贯穿全城的钟锤，释放祭坛升降笼。穿过最后一片安静的水，挑战波塞冬。']
+];
+// 地点：名称、图面坐标、标高、可玩包围盒、首访分钟、角色、行动、视觉与声音、回报
+const nodes=[null,
+['衔日渡头',94,314,4,'26×16',3,'入口','木桥尽头只有一名追兵。绕系缆柱侧切，拉响钟索，走上钟门阶梯。返程船笼停在战区外。','拉一次绳，听见两声钟。右侧悬着够不到的船笼，透过栅栏能看见它的下站。','下次回到这里，靠船笼上的三盏灯辨认已接通的捷径。'],
+['双钟日晷庭',289,296,12,'34×28',4,'枢纽','先清掉阶顶弓手与两名守卫。左上走干燥长廊，右下穿被水淹没的摊位。','干钟只响一次，湿钟晚一拍再响。透过井心看到下两层同轴的绞盘。','第一次祝福三选一。广场清场后本局安全。'],
+['残晷柱廊',255,108,24,'36×12',5,'高路','两排错位石柱，远程守卫轮流射击。首轮只出现一道浪，在背浪面留下一截干石。','水沫先冲上柱面，随后越过外廊。背面有完整的盐纹。','拾取锻造碎片。高路便于观察来浪方向。'],
+['百管风钟楼',492,92,36,'22×22',6,'地标','沿钟壳外缘走半圈，击断两个铜扣。可走屋面，或从断口落到下方的钟锤室。','最高处看见船冢中一条锚链穿过巨兽眼窝。落点处悬着同样的蓝布。','开放落差路线。船冢放下吊篮后可从这里直达主桅。'],
+['引泉云渠',744,132,25,'38×12',5,'试炼','沿侧道绕开第一道潮。第二组浪间隔 0.8 秒，落脚处留出两块不受冲击的石墩。','第一道浪留下金纹，第二次闪烁前有琴弦颤音。失去琴律后只剩水迹。','锻造机会。看清钟楼短路会略过的战斗。'],
+['百闸分潮门',798,313,8,'30×24',8,'守门战','引诱持盾闸卫直撞铜门，再绕到背后攻击。铜门两侧各留一条安全绕行线，击败后开闸。','闸卫压低肩膀时地面出现双线。撞墙后留出 1.2 秒反击。','开放听瀑折梯。门厅清场前封住通往码头的出口。'],
+['悬衡双链室',538,294,11,'24×18',3,'机关','为两根钟链挂上配重，把两段桥面拉到同一高度。可以先走向门厅。','从井壁抬头看 04 的长短刻度，低头看 02 双钟的水平金线。','配平后开启 02 铜桥及 03 至 09 的货笼。'],
+['贝席潮剧场',528,485,3,'30×24',6,'低路','观众席半圆包抄。两名追兵从不同排入场，在退潮留下的浅水边解决远程敌人。','敲响铜管，左、中、右、左四道反光扫过座位。最前排的贝壳指向台下竖井。','战斗金币。骨都开通回升井后可往返。'],
+['白盐百步街',286,488,6,'28×20',4,'低路','摊布遮住第一条近道，推倒空架后露出海关。正路的缓坡直通剧场。','地上的两条车辙分别通向锻炉与侧门，近景摊布在角色经过时收起。','本章商人候选点之一。无商人时放置补给箱。'],
+['藏舟盐窟',94,497,-2,'18×14',4,'隐室','贴车辙走到崖边，穿盐帘，发现一艘倒扣的救生艇。登上浮筏，启闸后上浮 6 米回到入口。','耳中仍能听见码头钟声，暗示这里就在出生点脚下。','海图残片一。解锁货梯后可与船冢底舱互通。'],
+['熔名炉台',791,493,5,'22×18',5,'支线','用近身连段打断锻工，或隔熔沟蓄力狙击。铸台和门厅之间留一条无战斗回廊。','三次落锤的最后一拍延迟。炉火照亮回廊末端的闸轮。','在强化本局武器与取钱之间二选一。'],
+['听瀑折梯',982,308,4,'16×24',2,'层间','沿暴露在崖外的折梯下行。从同一处裂口先看见船帆，再走到帆下。','整条瀑布沉入下层，水声吞掉钟声，最后只剩锁链振动。','无战斗。下站自动接通返回入口的船笼。'],
+
+['月桂归帆渡',87,294,0,'24×18',3,'枢纽','拉起第一艘摆渡船。背后就是入口栅栏，向前是风暴里的两艘主舰。','船笼沿开场看见的绳索升起，第一盏灯点亮。','永久船笼通往 01。下次可直接从船冢开始重走。'],
+['白帆乌锚坞',283,293,0,'32×24',5,'潮轮','初到为涨潮。转潮轮可选退潮，浮桥沉下时露出船腹步道。转动前显示两边去向。','潮尺的上刻线是白帆、下刻线是黑锚。两个位置均有机械止挡。','解锁潮轮操作。两岸都有回切装置，交战时锁定潮位。'],
+['引雷绳桥',226,101,9,'34×10',5,'涨潮','趁浮台升高过桥。先沿桥头观察一轮雷光，再绕桅柱和投矛手交战。','雷光先照亮下一个危险区，桥上留下未被打湿的避让带。','高处可看见甲板侧洞。重甲追兵不会登上窄桥。'],
+['托天断桅',477,135,18,'24×22',6,'高路','从断帆跳落的敌人先落影再出刀。推开配重，把升降篮送回钟楼。','抬头正好看到 04 的铜扣。可沿破帆单向滑到 19。','永久接通钟楼。奖励武器强化。'],
+['合岩撞角舷',747,85,10,'34×18',7,'高路','两艘船短暂咬合。把冲锋手引到断桅上再过舷，不要求踩准移动跳板。','船只接触时屏幕边缘出现泡沫，三次撞击后船只停稳。','金币。进入旗舰前可看到下层回流口。'],
+['金瞳王舰',810,290,-2,'32×26',9,'守门战','潮舵长召两条错开的潮墙。绕立桅躲第一道，再沿缺口穿第二道。中途只在远端增加一名投手。','敌方船头是一只金眼，正对海面下真正的巨眼。中央灰白刻线标出退路。','清场后开放潜钟，允许回到船坞换潮。'],
+['千链衡潮台',519,309,-3,'26×24',4,'机关','在高低潮之间切换，借两只压载舱把撞角和锈锚装卸台对齐。','甲板刻有四道水线，下舱只有三道。两根浮标在铜刻度处才能合锁。','配平后接通 14 转台桥和 17 至 23 的锚链。可在此切换潮位。'],
+['回汐泵舱',589,480,-7,'30×18',7,'低路','活塞回抽时避开扇形水纹，抢占两侧检修槽。引逆流把敌人卷到一起再挥镰。','排水声停下即回抽，漏水阀门把前摇标成三段。','锻造机会。通往 19 和 23。'],
+['鲸牙露礁道',321,478,-6,'32×14',5,'退潮','从露出的龙骨下钻过，在掉落的压舱石间与追兵周旋。','低水位露出与深层骨市相同的鲸牙纹路，提示升井位置。','商人候选点。骨市开启锚井后可直接回到这里。'],
+['除名底舱',104,468,-8,'18×20',5,'隐室','跟随滴水和斜射进来的光找到走私货箱。开锁后等一次反向涌浪，绕舱壁退出。','箱底刻着当初撤离圣城的乘客名单。','海图残片二。接通 10 的货梯。'],
+['双锚角斗场',843,476,-5,'26×22',8,'精英','击破拘束泡沫或利用两个相反转向的绞盘隔开守锚双卫。入口留一块不刷敌的退让区。','锁链拉直会先崩落铜锈，提示横扫。','强化或治疗二选一。两侧通道常开，战斗仅锁斗场。'],
+['沉星潜钟',979,177,-9,'16×16',2,'层间','拉闸封舱，沿锚链下降。玻璃外先是礁石，再显露肋骨和整座城的轮廓。','下降途中钟声重新清晰。灯逐盏熄灭，只有鲸眼亮着。','无战斗。落地后开启通往渡口的深潜线。'],
+
+['鲸瞳迎日庭',94,282,-32,'26×20',3,'枢纽','从瞳孔中走出，回望能看到旗舰撞角插入眼眶。踩亮第二盏灯。','出口反打构图与 18 的船首重合，水下弦音从脊柱传来。','永久接通 13。尽头封闭的王座升降笼可从另一侧开启。'],
+['千肋分街廊',291,270,-36,'32×22',5,'岔路','在肋间穿梭。上行是刻着乐谱的脊骨，下行是生活在空腔中的遗民。','朝上有骨笛声，朝下有集市灯火。门楣刻着一段少了末音的乐谱。','本层祝福。解锁后可从这里径直到心室。'],
+['白脊登云梯',174,102,-27,'34×14',6,'高路','跨过三段错位的椎骨，绕过水柱追踪。最后一次范围更大，出口前留一块横移台。','水压从骨缝下传来，预警从细圈变为双圈。','望见王座与祭坛的垂直距离。'],
+['缺弦乐堂',431,93,-25,'30×22',7,'解谜','踩动三块共鸣地砖。循亮起的金纹避让回声，在最后一个休止拍穿越。失败只重置节拍。','听障提示为内外双环，归还琴律后门自动打开，旋律由玩家一侧传来。','获得可选叙事。可单向滑入 31，或去 29 挑战精英。'],
+['白掌祭台',689,115,-31,'28×24',8,'精英','祭司用骨墙封锁直线。留出两条切入路径，击碎一处骨节便能打断引导。','骨灯逐个变暗，最后一盏照亮下方的青色圆台。','任选强化或治疗，经碎骨坡汇入 30。'],
+['日沉双礁殿',733,310,-44,'34×28',10,'守门战','守殿者先唤起两侧潮墙，第二轮加入另两面。跑进青色台，浪退后立刻离开落砸区。','安全台先发出低鸣再升起一圈光柱。练习波塞冬半血时的站位变化。','击破最后一道锁链，开放 35。门前不再放普通敌人。'],
+['鲸心日轮室',500,296,-40,'26×22',5,'机关','转动三层肋骨上的透光环，让天光沿巨锤照到心脏。','抬头能看见 28 的天窗，金线从上往下逐层穿过缺口。','聚光后接通 26 骨桥及 27 至 33 的脊髓梯。首次恢复一次。'],
+['回声背台',514,480,-47,'32×24',7,'机关','从舞台下方迎击伏兵。清场后从台下读反刻谱，换到演员视角，用踏板答复楼上的呼唤。','井壁的潜望镜能回看 08 的观众席。正反两侧以同一枚贝壳定向。','答对后永久接通 08，舞台上升 50 米。商人候选点。'],
+['腹海灯市',290,465,-43,'28×22',4,'低路','送葬队在肋下分开。循锚绳开启升井，或沿空摊寻找失踪船客的灯。','夜市反光来自头顶 21 裸礁之间的天窗。','永久接通 21。选择短支线或继续下行。'],
+['三灯无字墓',97,466,-48,'22×20',6,'隐室','跟随三盏灯找出墓主。三片海图齐全时，墓壁投出倒灌前的城市。','壁画显示波塞冬曾用琴律让同一道堤坝抵挡两次巨浪。','海图残片三与隐藏叙事。回收残片不会提高战斗数值。'],
+['潮息前室',932,451,-50,'20×18',2,'休整','从背面接通 25 的王座笼。确认进入前可以回头，首次到达本局恢复一次。','三盏灯全部点亮。隔墙听到巨浪与迟来的第二声，归还后只剩一声。','永久接通 25。入场前预览当前装备，允许零神力挑战。'],
+['震地者之座',937,152,-54,'22×14',12,'波塞冬','保留 A05 单阶段。首浪从缺口穿行，防 0.8 秒回响。半血找安全台，浪退躲跃击。','首胜后回声从海神戟尖移到阿波罗的琴。再战仍会有海神本命招式。','首次胜利永久归还琴律。复战仍须击败波塞冬，按本局结算。']
+];
+const edges=[
+[1,2],[2,3],[3,4],[4,5],[5,6],[6,12],[2,9],[9,10],[10,1,'rise'],[9,8],[8,7],[7,6],[4,7,'drop'],[8,11],[11,6],[7,2,'key','铜桥'],
+[3,9,'key','盐市货笼',7],[17,23,'key','载锚链',19],[27,33,'key','脊髓梯',31],
+[12,13,'link','听瀑折梯'],[13,1,'key','归港船笼'],
+[13,14],[14,15,'high'],[15,16],[16,17],[17,18],[16,19,'drop'],[14,21,'low'],[21,22],[21,20],[20,23],[20,19],[19,18],[23,18],[18,24],[19,14,'key','转台桥'],[16,4,'key','吊篮'],[22,10,'key','货梯'],
+[24,25,'link','潜钟'],[25,13,'key','深潜线'],
+[25,26],[26,27],[27,28],[28,29],[29,30],[28,31,'drop'],[26,33],[33,34],[33,32],[32,31],[31,30],[30,35],[35,36],[31,26,'key','骨桥'],[35,25,'key','王座笼'],[32,8,'key','戏台'],[33,21,'key','锚井']
+];
+const routes=[
+['高路首探',[1,2,3,4,5,6,7,6,12,13,14,15,16,17,18,19,18,24,25,26,27,28,29,30,31,30,35,36]],
+['低路首探',[1,2,9,8,7,6,12,13,14,21,20,19,18,24,25,26,33,32,31,30,35,36]],
+['三片海图',[1,2,9,10,9,8,7,6,12,13,14,21,22,21,20,19,18,24,25,26,33,34,33,32,31,30,35,36]],
+['捷径重返',[1,13,25,35,36]],
+['四道机关',[1,2,3,4,7,6,12,13,14,15,16,19,18,24,25,26,33,32,31,30,35,36]]
+];
+const valves=[14,18,19];
+
+const zone=i=>Math.floor((i-1)/12), num=i=>String(i).padStart(2,'0'), label=i=>num(i)+' '+nodes[i][0];
+const locks=edges.filter(e=>e[2]==='key'),bit=e=>1<<locks.indexOf(e);
+const puzzleIds=[7,19,31,32], trigger=e=>e[4]||e[0];
+const unlock=(flags,at)=>locks.reduce((f,e)=>trigger(e)===at?f|bit(e):f,flags);
+const activate=(flags,at)=>puzzleIds.includes(at)?flags:unlock(flags,at);
+const solved=(flags,i)=>!!(flags&bit(locks.find(e=>trigger(e)===i)));
+const count=flags=>locks.filter(e=>flags&bit(e)).length;
+function access(e,at,flags,low){
+ const [a,b,t]=e;
+ if(at!==a&&at!==b)return false;
+ if(t==='key')return !!(flags&bit(e));
+ if(t==='drop'||t==='rise')return a===at;
+ if(t==='low')return low;
+ if(t==='high')return !low;
+ return true
+}
+const near=(e,i)=>e[0]===i?e[1]:e[0];
+const exits=(i,f,l)=>edges.filter(e=>access(e,i,f,l)).map(e=>near(e,i));
+const edge=(i,j)=>edges.find(([a,b])=>a===i&&b===j||b===i&&a===j);
+const trialPath=[13,25,35].reduce(activate,0);
+
+
+let stacked=true,band=-1;
+const levels=[
+ [['钟顶廊',3,4,5],['桥机层',1,2,7,6],['市井层',10,9,8,11,12]],
+ [['帆索层',15,16,17],['浮坞层',13,14,19,18],['压舱层',22,21,20,23,24]],
+ [['天窗层',27,28,29],['心室层',25,26,31,30],['潮墓层',34,33,32,35,36]]
+];
+const pos={};
+for(const rows of levels) rows.forEach(([name,...ids],n)=>{
+ const xx=[[360,603,824],[153,360,603,824],[155,360,603,824,997]][n];
+ ids.forEach((i,j)=>pos[i]=[xx[j], [119,313,499][n] - (nodes[i][3]-nodes[ids[0]][3])*2.2,n]);
+});
+function palace(i){
+ const z=zone(i),[x,y,r]=pos[i], main=i===4||i===16||i===28;
+ let s='', ink='#0b1927',trim=['#efbf7b','#80d7d6','#eac5b2'][z];
+ function brick(u,v,w,h,d,color){
+  let a=w/2,b=d/2,l=u-a,e=u+a,t=v-h;
+  s+='<path stroke="#0b1b29" fill="'+color+'" d="M'+l+' '+t+'l'+a+' '+-b+' '+a+' '+b+'v'+h+'l-'+a+' '+b+' -'+a+' -'+b+'Z"/>';
+  s+=path('M'+l+' '+t+'l'+a+' '+b+' '+a+' '+-b+'M'+u+' '+(t+b)+'v'+h,ink);
+  s+='<path fill="#fff" opacity=".14" d="M'+l+' '+t+'l'+a+' '+-b+' '+a+' '+b+' -'+a+' '+b+'Z"/><path fill="#041221" opacity=".46" d="M'+u+' '+(t+b)+'l'+a+' '+-b+'v'+h+'l-'+a+' '+b+'Z"/>';
+ }
+ brick(0,17,154,17,48,['#355469','#33596a','#51465e'][z]);
+ brick(0,2,145,6,46,['#68828a','#637b81','#736478'][z]);
+ if(z===0){
+  if(i===4||i===7){
+   for(let side of [-1,1]){brick(27*side,-5,13,main?57:36,7,'#ba9268');brick(27*side,main?-62:-41,19,5,10,trim)}
+   let v=main?-70:-49;
+   brick(0,v+6,92,9,20,'#9f7452');
+   s+=path('M0 '+v+'v13',gold,2)+'<path fill="#c7915d" stroke="#ffdc8b" d="M-4 '+(v+12)+'q-9 3 -8 16l-4 6h32l-4 -6q1 -13 -8 -16Z"/>'+cir(0,v+36,3,gold,gold)
+  }else if([2,3,5,6,8].includes(i)){
+   for(let j=0;j<4;j++){let u=(j-1.5)*21,v=-6+Math.abs(u)*.13;brick(u,v,12,32,8,'#ad9981');brick(u,v-32,16,4,9,trim)}
+   if(i!==8)brick(0,-38,108,5,16,'#836a58')
+  }else for(let j=0;j<4;j++)brick(j*18-28,-5,30,6+j*4,12,'#879999')
+ }else if(z===1){
+  if([14,19,20,22,23,24].includes(i)){
+   brick(0,-2,84,12,30,'#507584');
+   s+=cir(0,-26,18,trim,ink,3);
+   for(let k=0;k<8;k++)s+=rot(0,-26,k*45,path('M0 -23V-4','#a9bcb6',3));
+   s+=cir(0,-26,6,gold,'#94705e');
+  }else{
+   s+='<path fill="#703f30" stroke="#dc9560" d="M-55 -26L-22 -11 59 -35 39 -9 -20 6 -45 -4Z"/>';
+   s+=path('M-7 -13V-73M-39 -54L33 -65','#c09967',4);
+   s+='<path d="M-34 -52L28 -62Q9 -40 25 -27L12 -32 4 -26 -6 -29 -32 -22Q-43 -43 -34 -52Z" fill="'+(main?'#be694d':'#9eb9b7')+'" stroke="#162634"/>';
+   s+=path('M-51 -20L-7 -72 56 -31M-36 -47L22 -56','#e0c59f',1)
+  }
+ }else{
+  for(let j=0;j<3;j++)for(let f of [-1,1]){
+   let u=f*(23+10*j);
+   let d='M'+u+' -6q'+(23*f)+' -30 '+(-21*f)+' '+(-44+j*9);
+   s+=path(d,'#383145',10)+path(d,j===2?'#9d8181':'#d4b9a4',6)
+  }
+  if(i===31)s+='<path d="M0 -44L15 -30 0 -6 -15 -30Z" fill="#bd515f" stroke="#ffdb96" stroke-width="2"/>';
+  else if(i===36)s+=path('M0 -3V-64M-12 -58V-36H12V-58',gold,4);
+  else s+=cir(0,-23,6,teal,'#397e87',3);
+ }
+ let c=i===at?gold:i===sel?'#fff':puzzleIds.includes(i)?'#f2b47c':visited.has(i)?teal:'#afc9d2';
+ const hh=nodes[i][3];
+ s+='<rect x="-76" y="27" width="152" height="31" rx="4" stroke="'+c+'" stroke-width="'+(sel===i?2.5:1)+'" fill="'+(i===at?'#513f2b':'#0a1925')+'"/>'+txt(0,48,num(i)+' '+nodes[i][0],c,16);
+ s+='<rect x="-29" y="-9" width="58" height="24" rx="4" fill="#081722"/>'+txt(0,8,(hh>0?'+':'')+hh+' m',gold,14);
+ if(puzzleIds.includes(i))s+=cir(59,-25,13,gold,'#533722')+txt(59,-20,solved(flags,i)?'✓':'谜',gold,14);
+ if(at===i)s+=cir(-62,-24,10,gold,ink,2)+cir(-62,-24,5,gold,gold);
+ else if(sel===i)s+='<path class="sig" fill="'+c+'" d="M-78 -20l12 8 -12 8Z"/>';
+ return '<g class="site" tabindex="0" role="button" aria-label="'+label(i)+'" data-i="'+i+'" transform="translate('+x+' '+y+')" opacity="'+(band<0||band===r?1:.24)+'"><title>'+label(i)+'</title>'+s+'</g>'
+}
+function terrace(){
+ let s='<rect width="1080" height="605" fill="#091c28"/>';
+ for(let i=0;i<53;i++)s+=path('M'+i*30+' 0l-1210 605M'+(i-14)*30+' 0l1210 605','#11313f',.65);
+ levels[layer].forEach(([name,...ids],k)=>{
+   let y=[42,232,425][k], c=band===k?gold:slate;
+   s+=path('M22 '+y+'h68',c,2)+txt(22,y+23,name,c,18,'start');
+   if(k===0)s+=txt(22,103,'数字为实际标高',slate,13,'start')+txt(22,126,'层间距示意',slate,13,'start')
+ });
+ for(const e of edges){
+  const [a,b,t]=e;
+  if(zone(a)!==layer||zone(b)!==layer)continue;
+  let [x,y,r]=pos[a],[u,v,q]=pos[b],col='#749aaa',d='M'+x+' '+y+'L'+u+' '+v;
+  const on=access(e,a,flags,preview),lift=e[4], drop=t==='drop'||t==='rise';
+  if(lift){
+   const left=layer===1?944:261;
+   d='M'+x+' '+y+'H'+left+'V'+v+'H'+u
+  }
+  if(a===35&&b===25)d='M'+x+' '+y+'V591H10V'+v+'H'+u;
+  if(a===12||b===12)d='M'+x+' '+y+'H'+u+'V'+v;
+  if(a===34||b===34)d='M'+x+' '+y+'L'+u+' '+v;
+  if(a===16&&b===19 || a===4&&b===7 || a===28&&b===31)d='M'+x+' '+y+'L'+u+' '+v;
+  let focus=sel===a||sel===b;
+  if(t==='key')col=on?teal:'#c18d55';
+  else if(drop)col=rose;
+  else if(!on)col='#384555';
+  const routeIds=routes[route][1];
+  const mark=routeIds.some((n,j)=>j&&((routeIds[j-1]===a&&n===b)||(routeIds[j-1]===b&&n===a)));
+  s+='<g opacity="'+(band<0||r===band||q===band?1:.16)+'">'+path(d,'#091623',11)+path(d,col,7,'opacity=".35"')+path(d,col,focus?3:1.8,!on?'stroke-dasharray="6 5"':'');
+  if(mark)s+=path(d,gold,2.8,on?'':'stroke-dasharray="5 5"');
+  if(t==='high'||t==='low')s+=txt(x+13,(v+y)/2+7,t==='high'?'涨潮':'退潮',on?teal:slate,15,'start');
+  if(drop)s+=rot(x+(u-x)*.59,y+(v-y)*.59,Math.atan2(v-y,u-x)*180/Math.PI,'<path fill="'+rose+'" d="M11 0L-8 -8 -4 0 -8 8Z"/>');
+  if(lift){const hx=layer===1?944:261;
+   s+=path('M'+(hx+6)+' '+y+'V'+v,col,2,'stroke-dasharray="5 5"')+rot(hx-5,216,-90,txt(0,0,on?e[3]:'谜 '+num(lift),col,14))}
+  s+='</g>';
+ }
+ for(let n=layer*12+1;n<=layer*12+12;n++)s+=palace(n);
+ return s
+}
+const vistas={
+ 4:['07 悬衡双链室','下行 25 米','沿钟链滑过柱廊背面，暂时错过 05 引水渠。','07 → 08 → 09 → 02'],
+ 16:['19 千链衡潮台','下行 21 米','顺破帆越过水线，暂时错过 17 合岩撞角舷。','19 退潮 → 20 → 21 → 14'],
+ 28:['31 鲸心日轮室','下行 15 米','沿肋骨滑进锤影，暂时错过 29 祭司台。','31 → 32 → 33 → 26'],
+ 10:['01 衔日渡头','上浮 6 米','登筏出水，直接回到章入口。','01 → 02 → 09 → 10']
+};
+function vista(i){
+ const v=vistas[i];if(!v)return '';
+ return '<h4>单向'+v[1]+'　·　'+v[0]+'</h4><p>'+v[2]+'</p><p style="color:#8dded4">无需解谜的回路<br>'+v[3]+'</p>'
+}
+function switchView(t,b=-1){stacked=t;band=b;render()}
+function drawBar(){
+ $('switch').innerHTML='<button class="'+(stacked?'on':'')+'" onclick="switchView(true)">立体剖面</button><button class="'+(!stacked?'on':'')+'" onclick="switchView(false)">路线总图</button>'+(stacked?levels[layer].map(([n],i)=>'<button class="'+(band===i?'on':'')+'" onclick="switchView(true,'+(band===i?-1:i)+')">'+n+'</button>').join(''):'')+'<button style="margin-left:auto;color:#ffda8b" onclick="labOpen('+[7,19,31][layer]+')">试解机关 ↗</button>'
+}
+
+const specs={
+7:['悬锤配平','04 百管风钟楼 → 07 悬衡双链室','让左右两段桥都停在 +12 米。点击砝码，在待用、左链、右链间切换。左链每挂一格降 1 米，右链每挂一格升 1 米。','先看双钟刻痕。左侧比金线高五格，右侧比金线低三格。','把 4 和 1 挂左链，3 挂右链，2 留在原处。','铜桥放平，盐市的空货笼升到残晷柱廊。','02 ↔ 07 铜桥　·　03 ↔ 09 货笼，落差 18 米'],
+19:['船腹压载','16 托天断桅 → 19 千链衡潮台','甲舱装 2 格、乙舱装满 3 格，让两根水线同时对准金标。涨潮可灌满甲，退潮可排空乙。转水直到甲空或乙满。','先把 4 格水送进 3 格舱，特意留下那一格水。换潮不会改变密封舱的水量。','从空舱涨潮开始。灌甲、转水、退潮、排乙、转水、涨潮、灌甲、转水。','撞角露出锁扣，转台对齐。锚链的下端垂到双锚角斗场。','14 ↔ 19 转台桥　·　17 ↔ 23 载锚链，落差 15 米'],
+31:['三重天光','28 缺弦乐堂 → 31 鲸心日轮室','三只环的缺口都要朝上。每次顺时针转四分之一圈，上环会带动中环，中环带动下环，下环独立。','光从天窗往下落。先对准最上层，再让第二层透光，最后处理最深一层。','从初始位置开始，依次转上环两次、中环一次、下环一次。','第一缕光照到鲸心。骨桥展开，一架藏在脊柱中的梯子降入夜市。','26 ↔ 31 骨桥　·　27 ↔ 33 脊髓梯，落差 16 米'],
+32:['背面的乐谱','08 观众席　·　32 回声背台','从观众席看，四拍依次在左、中、右、左。你站在舞台背面，按原时间顺序踩出同一段光。潜望镜会显示楼上的座位。','你和观众面对面。时间不会倒转，但与你相对的左右座位正好相反。','从演员的方向踩右、中、左、右。','最后一击来自头顶。水幕分开，戏台升到五十米之上的观众席。','08 ↔ 32 戏台　·　垂直贯穿 50 米']
+};
+const fresh=i=>({7:[0,0,0,0],19:[0,0],31:[2,1,2],32:[]})[i];
+function change(i,a,k,l){
+ let b=a.slice();
+ if(i===7)b[k]=(b[k]+1)%3;
+ if(i===19){
+  if(k===0&&!l)b[0]=4;
+  if(k===1&&l)b[1]=0;
+  if(k===2){let d=Math.min(b[0],3-b[1]);b[0]-=d;b[1]+=d}
+ }
+ if(i===31){b[k]=(b[k]+1)%4;if(k<2)b[k+1]=(b[k+1]+1)%4}
+ if(i===32){if(b.length===4)b=[];b.push(k)}
+ return b
+}
+function heights(a){
+ const load=i=>a.reduce((n,v,j)=>v===i?n+j+1:n,0);
+ return [17-load(1),9+load(2)]
+}
+const win=(i,a)=>({7:'12,12',19:'2,3',31:'0,0,0',32:'2,1,0,2'})[i]===(i===7?heights(a):a).join(',');
+let playing=7, tasks={}, demo={}, tip=0;
+function labOpen(i){
+ playing=i;tip=0;drawLab();
+ if(!$('lab').open)$('lab').showModal()
+}
+function act(k){
+ let i=playing,real=at===i,bag=real?tasks:demo,t=bag[i];
+ if(real&&solved(flags,i))return;
+ if(k===-1){bag[i]={a:fresh(i),l:false};tip=0}
+ else if(k===-2){if(real){low=preview=!low;render()}else t.l=!t.l}
+ else t.a=change(i,t.a,k,real?low:t.l);
+ if(real&&win(i,bag[i].a)){
+  flags=unlock(flags,i);log=specs[i][5];preview=low;render()
+ }
+ drawLab()
+}
+function drawLab(){
+ const i=playing,real=at===i,bag=real?tasks:demo;
+ let t=bag[i]??={a:fresh(i),l:false};
+ let a=t.a,l=real?low:t.l,done=real?solved(flags,i):win(i,a);
+ if(done&&real&&!win(i,a))a=({7:[1,0,2,1],19:[2,3],31:[0,0,0],32:[2,1,0,2]})[i];
+ const [title,where,goal,h1,h2,success,gift]=specs[i];
+ function btn(k,name,off=false){return '<button '+(off?'disabled':'')+' onclick="act('+k+')">'+name+'</button>'}
+ let s='',b='';
+ const rect=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+c+'"/>';
+ for(let x=0;x<700;x+=25)s+=path('M'+x+' 0v245','#163039');
+ for(let y=0;y<245;y+=25)s+=path('M0 '+y+'h700','#163039');
+ if(i===7){
+  const h=heights(a);
+  s+=path('M62 125H638',gold,2,'stroke-dasharray="6 6"')+txt(350,115,'+12 m',gold,18);
+  h.forEach((n,j)=>{
+    let x=188+324*j,y=125+(12-n)*10;
+    for(let dx of [-80,80])s+=path('M'+(x+dx)+' 17V'+y,slate,3);
+    s+=rect(x-110,y,220,12,n===12?teal:'#b17b47')+txt(x,y-12,(j?'右链  ':'左链  ')+'+'+n+' m',n===12?teal:'#f3dcc0',19)
+  });
+  for(let j=0;j<4;j++)b+=btn(j,(j+1)+' 格　'+['待用','左链 ↓','右链 ↑'][a[j]])
+ }else if(i===19){
+  for(let j=0;j<2;j++){
+   let x=122+310*j,n=a[j],cap=4-j;
+   s+=txt(x+73,27,(j?'乙舱　':'甲舱　')+n+' / '+cap,teal,18);
+   for(let r=0;r<cap;r++)s+=rect(x,169-r*38,146,36,r<n?'#3da7aa':'#1e404e');
+   const y=206-(2+j)*38;
+   s+=path('M'+(x-12)+' '+y+'h170',gold,3)+txt(x+73,231,'目标 '+(2+j)+' 格',gold,16);
+  }
+  s+=txt(350,98,l?'退潮':'涨潮',teal,21)+txt(350,140,'→',gold,30);
+  b=btn(-2,l?'转为涨潮':'转为退潮')+btn(0,'灌满甲舱',l||a[0]===4)+btn(2,'甲 → 乙',!a[0]||a[1]===3)+btn(1,'排空乙舱',!l||a[1]===0)
+ }else if(i===31){
+  s+=cir(350,128,15,'#ea9276','#8a4443',3);
+  a.forEach((n,j)=>{
+   let r=94-26*j,c=n===0?teal:slate;
+   s+=rot(350,128,n*90,path('M-12 '+(-r)+'A'+r+' '+r+' 0 1 0 12 '+(-r),c,13)+cir(0,-r,5,gold,gold));
+   s+=txt(87,78+42*j,['上环','中环','下环'][j]+'   '+['↑','→','↓','←'][n],c,19)
+   b+=btn(j,['转上环＋中环','转中环＋下环','只转下环'][j])
+  });
+  let stops=a.findIndex(n=>n!==0);
+  s+=path('M350 4V'+(stops<0?128:29+26*stops),gold,5)+txt(565,104,'天窗 ↓',gold,18)+txt(565,149,done?'光已穿透':'光被'+['上','中','下'][stops]+'环挡住',slate,17)
+ }else{
+  s+=txt(350,30,'08　观众视角　▼',slate,17)+txt(350,143,'32　演员视角　▲',slate,17);
+  for(let j=0;j<4;j++){
+   let x=166+j*123;
+   s+=cir(x,75,29,gold,'#3a3027')+txt(x,81,['左','中','右','左'][j],gold,20);
+   s+=cir(x,188,29,teal,'#11373c')+txt(x,194,['左','中','右'][a[j]]||'·',teal,20)
+  }
+  b=btn(0,'左踏板')+btn(1,'中踏板')+btn(2,'右踏板');
+  if(!done&&a.length===4)s+=txt(350,237,'回声错位，按任意踏板重新开始',rose,15)
+ }
+ $('labbody').innerHTML='<div class="row" style="justify-content:space-between"><small>'+where+'</small><button onclick="$(\'lab\').close()">返回地图　×</button></div><h2>'+title+'</h2><p>'+goal+'</p><svg viewBox="0 0 700 245" style="width:100%;background:#071b25;margin:12px 0">'+s+'</svg><div class="row">'+(done?'':b)+(done&&real?'':btn(-1,'复位'))+'</div><p style="margin:12px 0;color:#ffda8b">'+(done?success:tip===2?h2:tip?h1:'观察机关的变化，需要时可逐级查看提示。')+'</p>'+(done?'': '<button onclick="tip=tip===2?0:tip+1;drawLab()">'+['给我提示','查看解法','收起解法'][tip]+'</button>')+'<p style="margin-top:14px">'+gift+'</p><small>'+(real?(done?'本次地图推演已永久接通，模拟阵亡不会关闭。':'正在现场操作。完成后自动开放本章捷径。'):'独立练习，不改变地图。试走到 '+num(i)+' 后可正式解锁。')+'</small>'
+}
+
+const $=s=>document.getElementById(s);
+let at=1,sel=1,layer=0,flags=0,low=false,preview=false,attempt=1,visited=new Set([1]),route=0,idx=0,log='点击地点查看设计，或用下方相邻出口试走。';
+const gold='#ffda8b', teal='#77e4d7', rose='#ea97a1',slate='#98b8c1';
+const txt=(x,y,s,c='#dde8e5',size=16,anchor='middle')=>'<text x="'+x+'" y="'+y+'" font-family="Microsoft YaHei,sans-serif" text-anchor="'+anchor+'" font-size="'+size+'" fill="'+c+'">'+s+'</text>';
+const path=(d,c,w=1,extra='')=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" '+extra+'/>';
+const cir=(x,y,r,c,f='none',w=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" stroke="'+c+'" stroke-width="'+w+'"/>';
+const rot=(x,y,r,b)=>'<g transform="translate('+x+' '+y+') rotate('+r+')">'+b+'</g>';
+function background(z){
+ let s='<defs><pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#8ccfc7" stroke-opacity=".08"/></pattern><radialGradient id="ink"><stop stop-color="'+['#19434b','#123856','#28354b'][z]+'"/><stop offset="1" stop-color="#081b27"/></radialGradient></defs><rect width="1080" height="605" fill="url(#ink)"/><rect width="1080" height="605" fill="url(#grid)"/>';
+ let rand=241+z, rnd=()=>((rand=rand*16807%2147483647)/2147483647);
+ for(let i=0;i<195;i++)s+=path('M'+Math.round(rnd()*1080)+' '+Math.round(rnd()*605)+'l6 -2 9 2 7 -2','#487381',.65,'opacity=".36"');
+ const line='#54828b';
+ s+='<g opacity=".33">';
+ if(z===0){
+  for(let i=0;i<8;i++)s+=path('M-10 '+(142+i*12)+' L110 '+(80+i*13)+' 144 '+(108+i*13)+' 191 '+(42+i*10)+' 333 '+(68+i*10)+' 442 '+(-8+i*12)+' 702 '+(25+i*12)+' 909 '+(155+i*12)+' 953 '+(240+i*14)+' 1080 '+(200+i*10),line);
+  for(let i=0;i<6;i++)s+=path('M-5 '+(408+i*9)+' L163 '+(547+i*6)+' 372 '+(529+i*10)+' 560 '+(575+i*9)+' 693 '+(518+i*7)+' 858 '+(571+i*8)+' 1110 '+(395+i*13),line);
+  for(let r=74;r<154;r+=14)s+=cir(533,305,r,line);
+  for(let a=0;a<360;a+=15)s+=rot(533,305,a,path('M0 83V140',line,2));
+ }else if(z===1){
+  for(const [x,y,d] of [[412,154,9],[551,430,-6],[860,319,-35]]){
+   let b='';
+   for(let h=46;h<105;h+=13)b+=path('M-272 0 Q-130 '+-h+' 159 '+-h+'L265 0 159 '+h+'Q-130 '+h+' -272 0Z',line,2);
+   for(let j=-155;j<=165;j+=24)b+=path('M'+j+' -67v134',line);
+   s+=rot(x,y,d,b);
+  }
+ }else{
+  for(let i=0;i<12;i++){let x=187+i*57,h=Math.round(107+Math.sin(i/12*Math.PI)*130);
+   for(let dir of [-1,1])s+=path('M'+x+' 295q-91 '+(dir*h*.72)+' 9 '+(dir*h)+' q-60 '+(-dir*h*.46)+' 10 '+(-dir*h)+'Z',line,4);
+   s+=cir(x,295,22,line,'#0d222c',4)
+  }
+  for(let r=70;r<145;r+=17)s+=cir(884,175,r,line);
+ }
+ s+='</g>';
+ s+=rot(66,70,0,cir(0,0,29,line)+cir(0,0,23,line)+path('M-36 0H36M0 -38V35',line)+ '<path fill="#b2cecf" d="M0 -30L-6 10 0 4 6 10Z"/>'+txt(0,-43,'N',slate,13));
+ s+=txt(29,583,'0'+(z+1)+'    /    '+regions[z][0]+'      ·      路线示意',slate,14,'start');
+ return s;
+}
+function site(i){
+ let [name,x,y]=nodes[i], picked=sel===i,here=at===i, seen=visited.has(i);
+ let c=here?gold:picked?'#fff':seen?teal:slate;
+ let special=edges.some(e=>e.slice(0,2).includes(i)&&zone(e[0])!==zone(e[1]));
+ let mark=[6,18,30,36].includes(i)?rose:valves.includes(i)?teal:[1,13,25,35].includes(i)?gold:c;
+ let shape='';
+ if([2,4,7,8,13,14,19,23,25,28,31,36].includes(i)){
+  shape=cir(0,0,48,mark,'#102430',1.5)+cir(0,0,38,mark);
+  for(let j=0;j<360;j+=30)shape+=rot(0,0,j,path('M0 -41v-5',mark,4));
+ }else{
+  let d=layer===1?'M-56 -21L-36 -33H32L58 0 32 33H-36L-56 21Z':'M-55 -24H-43V-35H43V-24H55V24H43V35H-43V24H-55Z';
+  shape='<path d="'+d+'" stroke="'+mark+'" fill="#102430" stroke-width="1.4"/>'+path('M-31 -29H29M-31 29H29',mark);
+  for(let k of [-1,1])for(let j of [-1,1])shape+=cir(k*37,j*18,3,mark,mark);
+ }
+ let t='<g class="site" role="button" tabindex="0" data-i="'+i+'" aria-label="'+label(i)+'" transform="translate('+x+' '+y+')"><title>'+label(i)+' · '+nodes[i][6]+'</title>'+shape;
+ if(here)t+=cir(0,0,55,gold,'none',2.6);
+ if(picked)t+=path('M-61 -22v-22h16M61 -22v-22H45M-61 22v22h16M61 22v22H45',gold,2.5);
+ t+='<circle class="sig" r="23" fill="'+(here?gold:'#10202b')+'" stroke="'+mark+'" stroke-width="2"/>'+txt(0,7,num(i),here?'#10202b':mark,20);
+ t+='<rect x="-67" y="39" width="134" height="27" rx="4" fill="#081924" opacity=".96"/>'+txt(0,59,name+(special?' ↕':''),picked?gold:'#e7eeea',18);
+ if(locks.some(e=>trigger(e)===i)) t+=txt(44,-29,locks.some(e=>trigger(e)===i&&(flags&bit(e)))?'◆':'◇',teal,19);
+ return t+'</g>';
+}
+function draw(){
+ let s=background(layer);
+ const r=routes[route][1];
+ for(let e of edges){
+  let [a,b,t]=e;
+  if(zone(a)!==layer ||zone(b)!==layer)continue;
+  let [,x,y]=nodes[a],[,u,v]=nodes[b], d='M'+x+' '+y+'L'+u+' '+v;
+  if(a===35&&b===25)d='M932 451L932 560H32V282H94';
+  if(e[4]){const hx=layer===1?968:166;d='M'+x+' '+y+'H'+hx+'V'+v+'H'+u;}
+  if(a===10&&b===1)d='M94 497H27V314H94';
+  let active=access(e,a,flags,preview),key=t==='key',color=(t==='drop'||t==='rise')?rose:key?(active?teal:'#c89765'):active?'#98b8c1':'#435469';
+  let highlight=r.some((n,j)=>j&&((r[j-1]===a&&n===b)||(r[j-1]===b&&n===a)));
+  s+=path(d,'#061620',17)+path(d,color,12,'opacity=".64"')+path(d,'#0b202a',8);
+  s+=path(d,highlight?gold:color,highlight?3.5:2,active?'':'stroke-dasharray="5 6"');
+  let cx=(x+u)/2,cy=(y+v)/2;
+  if(a===35){cx=380;cy=560}
+  if(a===10)cx=27;
+  if(e[4]){cx=layer===1?968:166;cy=220}
+  if(t==='drop'||t==='rise')s+=rot(cx,cy,Math.atan2(v-y,u-x)*180/Math.PI,'<path fill="'+rose+'" stroke="#0c1723" d="M12 0L-8 -9 -4 0 -8 9Z"/>');
+  if(key||t==='high'||t==='low'){
+   let msg=key?(active?e[3]:(puzzleIds.includes(trigger(e))?'谜 '+num(trigger(e)):'从 '+num(a)+' 开')):t==='high'?'涨潮':'退潮';
+   s+='<rect x="'+(cx-36)+'" y="'+(cy-12)+'" width="72" height="24" rx="3" fill="#091b25"/>'+txt(cx,cy+5,msg,active?teal:'#deae73',14);
+  }
+ }
+ for(let i=layer*12+1;i<=layer*12+12;i++)s+=site(i);
+ $('map').innerHTML=stacked?terrace():s;
+ $('map').querySelectorAll('.site').forEach(g=>{g.onclick=()=>inspect(+g.dataset.i);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();g.onclick()}}});
+}
+function inspect(i){if(zone(i)!==layer||pos[i][2]!==band)band=-1;sel=i;layer=zone(i);render()}
+function buttons(ids,act){return ids.map(j=>'<button onclick="'+act+'('+j+')">'+(zone(j)!==zone(at)&&act==='move'?'↕ ':'')+label(j)+'</button>').join('')}
+function render(){
+ drawBar();
+ $('labs').innerHTML='<strong>机关</strong>'+puzzleIds.map(i=>'<button class="'+(at===i?'on':'')+'" onclick="labOpen('+i+')">'+num(i)+' '+specs[i][0]+(solved(flags,i)?' ✓':at===i?' · 现场':'')+'</button>').join('');
+ 
+ $('nav').innerHTML=regions.map(([name,sub],i)=>'<button class="'+(i===layer?'on':'')+'" onclick="inspect('+(i===zone(at)?at:1+i*12)+')"><b>'+['I','II','III'][i]+'</b>'+name+'<span>'+sub+'</span></button>').join('');
+ $('strip').innerHTML='<strong>'+regions[layer][1]+'</strong><span>'+regions[layer][2]+'　 /　图示'+(preview?'低水位':'高水位')+'</span>';
+ $('state').textContent='第 '+attempt+' 局　·　实际'+(low?'退潮':'涨潮')+'　·　永久捷径 '+count(flags)+' / '+locks.length;
+ $('mode').textContent=valves.includes(at)?(low?'转潮轮 · 涨潮':'转潮轮 · 退潮'):(preview?'预览涨潮':'预览退潮');
+ $('where').textContent='所在　'+label(at);
+ $('log').textContent=log;
+ $('progress').textContent='本局到访 '+visited.size+' / 36　·　商人 '+num([9,21,32][(attempt-1)%3]);
+ $('moves').innerHTML=buttons(exits(at,flags,low),'move');
+ $('rules').textContent=preview!==low?'当前仅预览另一潮位。行走按钮仍按实际潮位显示。':'推演约定抵达即清场。点击上面的出口前进，转潮轮请前往 14、18 或 19。';
+ let [,r]=routes[route]; $('step').disabled=idx<0||idx>=r.length-1;
+ $('step').textContent=idx<0?'已自由行走':idx===r.length-1?'已抵达':'下一站 '+num(r[idx+1])+' →';
+ let [name,x,y,z,size,min,role,task,clue,reward]=nodes[sel];
+ let table=edges.filter(e=>e.slice(0,2).includes(sel)).map(e=>{
+   let j=near(e,sel),t=e[2],desc=t==='key'?(flags&bit(e)?'已开':(puzzleIds.includes(trigger(e))?'谜 '+num(trigger(e)):num(trigger(e))+'侧开')):(t==='drop'||t==='rise')?(sel===e[0]?(t==='rise'?'单向上浮':'单向落下'):'仅来向'):t==='low'?'退潮':t==='high'?'涨潮':t==='link'?'跨层':'';
+   return '<button onclick="inspect('+j+')">'+label(j)+(desc?' · '+desc:'')+'</button>';
+ }).join('');
+ $('info').innerHTML='<small>'+num(sel)+'　 /　'+role+'</small><h2>'+name+'</h2><div class="stats">'+(z>0?'+':'')+z+' m　 ·　'+size+' m　 ·　约 '+min+' 分</div><h4>玩家行动</h4><p>'+task+'</p><h4>环境线索</h4><p>'+clue+'</p><h4>回报与变化</h4><p>'+reward+'</p>'+vista(sel)+'<h4>相邻地点 · 点选查阅</h4><div class="exits">'+table+'</div>'+(puzzleIds.includes(sel)?'<button style="width:100%;margin-top:14px" class="go" onclick="labOpen('+sel+')">'+(sel===at?'操作':'试解')+' · '+specs[sel][0]+'</button>':'')+(exits(at,flags,low).includes(sel)?'<button id="act" class="go" onclick="move('+sel+')">走到这里</button>':'');
+ if(puzzleIds.includes(at)&&!solved(flags,at))$('moves').innerHTML='<button class="go" onclick="labOpen('+at+')">解谜开路 · '+specs[at][0]+'</button>'+$('moves').innerHTML;
+ draw()
+}
+function move(j){
+ const e=edge(at,j);
+ if(!e||!access(e,at,flags,low))return;
+ let old=flags;flags=activate(flags,j);at=j;visited.add(j);preview=low;
+ let changed=locks.filter(k=>(bit(k)&flags)&&!(bit(k)&old)).map(k=>k[3]);
+ log=changed.length?'永久开通 · '+changed.join('、'):j===36?'本次路线抵达王座。实机仍须击败波塞冬。':nodes[j][6]+' · '+nodes[j][9];
+ if([3,8,15,20,27,32].includes(j))log+='　遭遇示例 · '+['盾手与追兵','双追兵','远射与追兵'][(attempt+j)%3]+'，附加'+['金币','回复','锻材'][(attempt+2*j)%3];
+ if(puzzleIds.includes(at)&&!solved(flags,at))log='机关未解，解开后可永久开启捷径。也可继续走主路。';
+ if(idx>=0)idx=routes[route][1][idx+1]===j?idx+1:-1;
+ inspect(j)
+}
+function begin(path){
+ tasks={};demo={};at=1;flags=path===3?trialPath:0;low=preview=false;idx=0;attempt=1;visited=new Set([1]);route=path;$('route').value=path;
+ log=path===3?'已预开三段主升降线，演示再次挑战。':'按“下一站”逐步走示例。也可自行选路。';inspect(1)
+}
+$('route').innerHTML=routes.map(([n],i)=>'<option value="'+i+'">'+n+'</option>').join('');
+$('route').onchange=e=>{route=+e.target.value;idx=at===1&&route!==3?0:-1;log='金线仅表示预览。点“从头推演”可重置并演示所选路线。';render()};
+$('start').onclick=()=>begin(route);$('reset').onclick=()=>begin(0);$('home').onclick=()=>inspect(at);
+$('step').onclick=()=>{let j=routes[route][1][idx+1];if(!j)return;if(valves.includes(at)&&!exits(at,flags,low).includes(j))low=!low;move(j)};
+$('die').onclick=()=>{attempt++;tasks={};visited=new Set([1]);at=1;low=preview=false;route=flags&bit(edge(25,35))?3:0;$('route').value=route;idx=0;log='回到入口。保留已开捷径，轮换本局遭遇、附加奖励与商人示例。';inspect(1)};
+$('mode').onclick=()=>{if(valves.includes(at)){low=preview=!low;log='转潮轮 · '+(low?'浮桥沉没，裸礁露出。':'海水抬起帆桥，裸礁没入水中。')}else preview=!preview;render()};
+let section='';
+for(let i=0;i<3;i++){let y=42+i*76;section+=txt(5,y+5,regions[i][0],slate,15,'start')+path('M103 '+y+'H1090','#3c5b67',1,'stroke-dasharray="3 6"')}
+edges.filter(e=>zone(e[0])!==zone(e[1])).forEach((e,i)=>{
+ let [a,b,t,n]=e,x=140+i*123,y=zone(a)*76+42,v=zone(b)*76+42,c=t==='link'?slate:teal;
+ section+=path('M'+x+' '+y+'V'+v,c,2,t==='link'?'':'stroke-dasharray="4 3"')+txt(x+8,(y+v)/2+5,n,c,13,'start');
+ for(let j of [a,b])section+='<g style="cursor:pointer" onclick="inspect('+j+');document.getElementById(\'nav\').scrollIntoView()">'+cir(x,zone(j)*76+42,16,c,'#0a1a22')+txt(x,zone(j)*76+47,num(j),c,14)+'</g>'
+});$('section').innerHTML=section;
+const initial=Number(window.location.hash.slice(1));
+if(initial>=1 && initial<=36 && Number.isInteger(initial))inspect(initial);else render()
+
+const rooms={
+ 2:['双钟日晷庭','两个出口，一座尚未放下的桥','沿中央钟井任选一侧，远程守卫可以同时顾到入口和高路。低路入口比高路近，拐角的追兵会提前截击。','先从出生点检查能否同时辨认两个出口。绕井净宽至少 4 m，机房铜桥只能从 07 一侧开启。'],
+ 14:['白帆乌锚坞','潮水只改变两段桥','先从左边的栈道走进安全岛。潮轮在岛心，涨潮走北侧帆桥，退潮从南侧裸礁下行。东侧转台桥独立于水位。','试走时先分别切换潮位，再打开转台桥。切换期间不能站在浮桥上，桥头不能刷怪或投放奖励。'],
+ 30:['日沉双礁殿','提前练习四面涌浪','两条来路在战前汇合。第一轮只放东西浪，第二轮四面收束，两个安全台同时可用。浪退后离台躲避跃砸。','安全台按玩家脚底判定。中心至最近台边约 5 m，起手给足反应时间。四角站位也要实测，不让闪避成为唯一解。'],
+ 36:['震地者之座','保留 A05 的核心场地','先验证正面巨浪。图中青色虚线之间为示例通道，实际来浪方向可旋转。金色回响会在 0.8 秒后复现同一条缺口。','净场 22 × 14 m，阿波罗出生在 (0, −4)，波塞冬在 (0, 3.5)。不额外放置永久障碍。首胜、未装备复战与携带复战分开测试。']
+};
+function plan(i){
+ const [name,headline,intent,check]=rooms[i];
+ const [w,h]=nodes[i][4].split('×').map(Number),k=Math.min(540/w,382/h),X=x=>340+x*k,Y=z=>241-z*k;
+ let s='<defs><pattern id="mgrid" width="'+(k*2)+'" height="'+(k*2)+'" x="'+X(0)+'" y="'+Y(0)+'" patternUnits="userSpaceOnUse"><path d="M0 0 H'+k*2+'V'+k*2+'" stroke="#94a7ae" stroke-opacity=".28" fill="none"/></pattern></defs>';
+ function box(x,z,a,b,c,f){return '<rect x="'+X(x-a/2)+'" y="'+Y(z+b/2)+'" width="'+a*k+'" height="'+b*k+'" stroke="'+c+'" stroke-width="1.5" fill="'+f+'"/>'}
+ const line=(a,b,c,d,col=teal,ex='')=>path('M'+X(a)+' '+Y(b)+'L'+X(c)+' '+Y(d),col,2,ex);
+ const dot=(x,z,t,c)=>cir(X(x),Y(z),12,c,'#061b24',2)+txt(X(x),Y(z)+5,t,c,14);
+ const tag=(x,z,t,c)=>txt(X(x),Y(z)+5,t,c,15);
+ const dash='stroke-dasharray="5 5"';
+ s+=box(0,0,w,h,slate,'#183844')+box(0,0,w,h,'#d4c293','url(#mgrid)');
+ s+=tag(0,h/2+23/k,w+' m',slate)+tag(-w/2-32/k,0,h+' m',slate);
+ if(i===2){
+  s+=box(0,0,8,8,gold,'#081b26')+cir(X(0),Y(0),k*3.2,slate)+tag(0,0,'钟井',gold);
+  for(let d of [-1,1])for(let a of [-1,1])s+=box(10*d,8*a,2,2,slate,'#071925');
+  s+=line(-14,0,-6,0)+line(-6,0,-6,14)+line(-6,0,-6,-12)+line(-6,-12,4,-12)+line(4,-12,4,-14);
+  s+=dot(-14,0,'入',teal)+tag(-6,15.3,'03 柱廊',teal)+tag(4,-15.4,'09 盐市',teal)+dot(0,8,'弓',rose)+dot(7,-6,'卫',rose)+dot(-9,-5,'卫',rose);
+  s+=line(5,0,17,0,gold,dash)+tag(12,2,'07 铜桥',gold);
+ }else if(i===14){
+  s+=box(0,0,32,24,slate,'#0a2539')+box(-11,0,10,4,slate,'#395865')+box(0,0,12,12,slate,'#395865')+box(0,0,12,12,slate,'url(#mgrid)');
+  s+=box(-2,9,4,6,teal,'#215d5a')+box(2,-9,4,6,gold,'#514437');
+  s+=dot(0,0,'转',gold)+tag(-2,13.2,'15 高桥',teal)+tag(2,-13.2,'21 低礁',gold)+tag(-11,0,'13 渡口',slate)+line(6,0,16,0,gold,dash)+tag(11,1.6,'19 转台',gold);
+  s+=tag(-9,8,'涨潮通行',teal)+tag(10,-8,'退潮通行',gold);
+ }else if(i===30){
+  for(let d of [-1,1]){
+   s+=cir(X(d*7),Y(0),k*2.5,teal,'#146265',2)+tag(d*7,0,'安全',teal);
+   for(let sign of [-1,1])s+=line(16*d,9*sign,12*d,9*sign,rose)+line(11*d,12*sign,11*d,8*sign,rose);
+  }
+  s+=dot(0,4,'敌',rose)+dot(-12,-5,'入',teal)+tag(-11,15.3,'29 祭司台',slate)+tag(-13,-8,'31 心室',slate)+tag(12,-15.3,'35 静室',gold);
+  s+=cir(X(0),Y(-3),3*k,rose,'none',2)+tag(0,-3,'落砸',rose);
+ }else{
+  for(let d of [-1,1]){
+   s+=line(1.5*d,7,1.5*d,-7,teal,dash);
+   s+=line(11*d,1,1.5*d,1,rose)+line(11*d,2,1.5*d,2,gold);
+  }
+  s+=dot(0,-4,'入',teal)+dot(0,3.5,'王',rose)+tag(6,3.1,'回响示意',gold)+tag(-6,-.2,'首浪示意',rose);
+ }
+ s+=txt(686,94,'0'+(Object.keys(rooms).indexOf(String(i))+1)+'     /     '+num(i)+'   '+name,gold,19,'start');
+ s+=txt(686,140,headline,'#e9f0ed',23,'start');
+ function wrap(t,y,c){let lines=t.match(/.{1,21}/gu);lines.forEach((l,n)=>{s+=txt(686,y+n*26,l,c,16,'start')})}
+ wrap(intent,188,'#cbdfdf');wrap(check,315,teal);
+ s+=txt(340,476,'坐标为局部 XZ 平面    ·    地面网格间距 2 m    ·    红色为威胁',slate,14);
+ $('plan').innerHTML=s;
+ $('planbuttons').innerHTML=Object.keys(rooms).map(n=>'<button class="'+(+n===i?'on':'')+'" onclick="plan('+n+')">'+num(n)+' '+rooms[n][0]+'</button>').join('');
+}
+plan([2,14,30,36].includes(initial)?initial:2);
+
+</script></html>
