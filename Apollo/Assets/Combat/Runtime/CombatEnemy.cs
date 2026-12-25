@@ -32,6 +32,9 @@ namespace Apollo.Combat
         Color color;
         Vector3 aim, shove;
         float recovery, windup, mark, flash, stagger;
+        Vector3 flinch;
+        float bend;
+        internal void Launch(){if(!Fixed && !Boss){lift=.28f;Stun(.28f);}}
         public void PullTo(Vector3 destination)
         {
             if (Fixed || Submerged) return;
@@ -155,7 +158,7 @@ namespace Apollo.Combat
             room.Ring(transform.position,1.4f,Gold);
         }
 
-        public void Damage(int damage, Vector3 push, bool applyMark = false, bool arrow = false, Contact contact=Contact.Light, AttackStamp attack=default, DamageSource source=DamageSource.Other)
+        public void Damage(int damage, Vector3 push, bool applyMark = false, bool arrow = false, Contact contact=Contact.Light, AttackStamp attack=default, DamageSource source=DamageSource.Other,float strain=1)
         {
             if (!Targetable || room.Finished || !gameObject.activeInHierarchy || damage<0) return;
             alerted = true;
@@ -176,12 +179,15 @@ namespace Apollo.Combat
                 if (Life == 0) room.Report(CombatEventKind.Kill,attack,source,this);
             }
             flash = .1f;
+            flinch=Flat(push).normalized;
+            if(flinch==Vector3.zero) flinch=Flat(transform.position-room.Player.transform.position).normalized;
+            bend=damage>=GameData.Impact.heavy ? 31 : 16;
             if (damage > 0)
             {
                 stop=Mathf.Max(stop,room.Impact(transform.position,damage,false,contact,push,Life==0));
                 if(contact!=Contact.Hazard && guard<=0)
                 {
-                    poise+=damage;
+                    poise+=damage*strain;
                     poiseDelay=GameData.Foes.poiseDelay;
                     bool broken=Poise>=1;
                     bool interrupt=broken || (!Boss && damage>=GameData.Foes.interrupt);
@@ -192,6 +198,8 @@ namespace Apollo.Combat
                         lift=.28f;
                         room.Sound.Manager.Play(Audio.SoundId.Break);
                         if(Boss) room.Duel?.Break();
+                        bend=42;
+                        room.Shatter(transform.position,flinch,false);
                         room.Ring(transform.position,Boss?1.4f:.76f,Gold);
                     }
                     if(!Boss || broken)
@@ -209,6 +217,11 @@ namespace Apollo.Combat
             }
             if (Life == 0)
             {
+                if(!Fixed && contact!=Contact.Hazard)
+                {
+                    room.Shatter(transform.position,flinch,true);
+                    room.FrameKill(transform.position,Boss);
+                }
                 if(Tentacle) room.Duel?.Sever();
                 ClearWarning();
                 room.Ring(transform.position, 1, Gold);
@@ -227,13 +240,15 @@ namespace Apollo.Combat
             lift=Mathf.Max(0,lift-dt);
             shell.localPosition=Vector3.up*(Mathf.Sin(Mathf.PI*lift/.28f)*(Boss?.12f:.46f)
                 + (Boss ? room.Duel.Leap : 0));
-            Vector3 tilt=transform.InverseTransformDirection(Flat(shove).normalized);
-            float kick=Mathf.Clamp01(flash*10)*17;
+            Vector3 tilt=transform.InverseTransformDirection(flinch);
+            float kick=Mathf.Clamp01(flash*10)*bend;
+            shell.localPosition+=tilt*(kick*.004f);
             shell.localRotation=Quaternion.Euler(tilt.z*kick,0,-tilt.x*kick);
+            shell.localScale=(Boss?1.65f:1)*new Vector3(1+kick*.004f,1-kick*.005f,1+kick*.004f);
             flash -= dt;
             mark -= dt;
             symbol.gameObject.SetActive(Marked);
-            Paint(core, flash > 0 ? White : WindingUp ? Rose : color);
+            Paint(core,flash>0?White:Broken?Ice:WindingUp?Rose:color);
             if(dt<=0) return;
             Vector3 delta = Flat(room.Player.transform.position - transform.position);
             float dist = delta.magnitude;

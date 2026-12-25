@@ -11,11 +11,20 @@ namespace Apollo.Combat
     public sealed partial class TrainingHud
     {
         readonly string[] tabs={"角色与战斗","敌人与地图","波塞冬招式","神力试验","音频试听","战斗复盘"};
-        readonly string[] formNames={"弦月镰","长弓","双刀","里拉琴"};
+        readonly string[] formNames=ArsenalForm.Names;
+        int armPage;
         readonly string[] powerNames={"降疫","琴律","净化"};
         readonly string[] soundNames={"镰刀挥击","双刀挥击","弓箭发射","琴弦拨奏","轻击命中","重击命中",
             "玩家受击","击败敌人","开始蓄力","蓄力完成","武器变形","闪避","敌人预警"};
         int tab, soundPage;
+        static readonly string[] weaponSounds={
+            "大剑 · 普攻","大剑 · 日陨","大剑 · 落闸","蛇腹剑 · 普攻","蛇腹剑 · 蛇缚","蛇腹剑 · 延昼",
+            "剑盾 · 普攻","剑盾 · 日轮守护","剑盾 · 合壁","巨斧 · 普攻","巨斧 · 断岳","巨斧 · 开门",
+            "双环刃 · 普攻","双环刃 · 双日回归","双环刃 · 分昼","轮刃 · 普攻","轮刃 · 烈日碾压","轮刃 · 合日",
+            "长枪 · 普攻","长枪 · 贯星","长枪 · 一线","三节棍 · 普攻","三节棍 · 风暴领域","三节棍 · 折天",
+            "拳套 · 普攻","拳套 · 百烈","拳套 · 裂铁","战锤 · 普攻","战锤 · 大地崩裂","战锤 · 铸山",
+            "战扇 · 普攻","战扇 · 逆风","战扇 · 穿花","机械弩 · 普攻","机械弩 · 流星骤雨","机械弩 · 退羽",
+        };
         bool confirmClear;
         float left, top;
 
@@ -145,15 +154,16 @@ namespace Apollo.Combat
                 Caption(898,y,130,bonus);
             }
             Row(167,"出手形态","出招","命中","总伤害","变形斩","连段","变形斩伤害");
-            for(int i=0;i<4;i++)
+            for(int i=armPage*4;i<armPage*4+4;i++)
             {
                 var f=t.Totals(i);
-                Row(200+i*29,formNames[i],f.attacks.ToString(),f.hits.ToString(),f.damage.ToString(),
+                Row(200+(i%4)*29,formNames[i],f.attacks.ToString(),f.hits.ToString(),f.damage.ToString(),
                     f.morphs.ToString(),f.links.ToString(),f.morphDamage.ToString());
             }
-            Caption(236,320,795,"单靶练习    /    先普攻命中，再用变形斩命中同一目标。下方按钮会重开试炼。");
-            for(int i=0;i<4;i++)
-                if(Key(236+i*201,360,190,formNames[i]+" → "+formNames[i^1],t.Drill==i))
+            if(Key(236,315,170,$"换页 {armPage+1}/4  →")) armPage=(armPage+1)%4;
+            Caption(420,320,605,"单靶练习    /    普攻命中，再用变形斩命中同一目标。");
+            for(int i=armPage*4;i<armPage*4+4;i++)
+                if(Key(236+(i%4)*201,360,190,formNames[i]+" → "+formNames[i^1],t.Drill==i))
                     t.PracticeLink(i);
             if(Key(236,410,256,"波塞冬  /  首战")) t.CompareBoss(false,false);
             if(Key(504,410,256,"复战  /  未带琴律")) t.CompareBoss(true,false);
@@ -186,8 +196,8 @@ namespace Apollo.Combat
             for(int i=0;i<4;i++) if(Key(352+i*109,188,99,hp[i]+" HP",hero.Life==hp[i],live)) t.SetHealth(hp[i]);
             if(Key(788,188,118,"− 10",false,live)) t.SetHealth(hero.Life-10);
             if(Key(916,188,113,"+ 10",false,live)) t.SetHealth(hero.Life+10);
-            Caption(236,248,118,"武器形态");
-            for(int i=0;i<4;i++) if(Key(352+172*i,240,161,formNames[i],hero.Form.Model==i,live)) t.Equip(i);
+            if(Key(236,240,109,$"换页 {armPage+1}/4")) armPage=(armPage+1)%4;
+            for(int i=armPage*4;i<armPage*4+4;i++) if(Key(352+172*(i%4),240,161,formNames[i],hero.Form.Model==i,live)) t.Equip(i);
             Caption(236,300,118,"输出倍率");
             float[] damage={.25f,.5f,1,2,5};
             for(int i=0;i<damage.Length;i++)
@@ -319,7 +329,9 @@ namespace Apollo.Combat
                 if((int)id>=soundNames.Length && !manager.Has(id)) continue;
                 int i=index++-soundPage*15;
                 if(i<0 || i>=15) continue;
-                string title=(int)id<soundNames.Length?soundNames[(int)id]:id.ToString();
+                int weaponIndex=(int)id-(int)SoundId.GreatswordAttack;
+                string title=(int)id<soundNames.Length?soundNames[(int)id]:
+                    (uint)weaponIndex<weaponSounds.Length ? weaponSounds[weaponIndex] : id.ToString();
                 if(Key(236+i%3*269,200+i/3*51,255,title,manager.Has(id))) t.Listen(id);
             }
             if(Key(236,474,153,"上一页",false,soundPage>0)) soundPage--;

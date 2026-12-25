@@ -155,11 +155,12 @@ namespace Apollo.Combat
                 AttackPhase.Windup=>"起手", AttackPhase.Active=>"出招",
                 AttackPhase.Recovery=>"收招 · 可闪避", _=>"就绪"
             };
+            if(hero.Guarding) state="举盾中";
             string action = hero.Phase!=AttackPhase.Ready && hero.Action==Strike.Dash ? "闪避击" :
                 hero.Phase!=AttackPhase.Ready && hero.Action==Strike.Morph ? "变形斩" :
                 hero.Stage>0 ? hero.Stage+" / 4" : "";
             Label(262,7,214,hero.Form.Name+"   "+action,Gold,21);
-            Label(262,34,213,state+(hero.Equipped==Weapon.Lyre?"   音符 "+hero.Notes:""),muted,15);
+            Label(262,34,213,state+hero.Resource,muted,15);
             if (hall.Mode == 1 && room.Duel != null)
             {
                 var duel=room.Duel;
@@ -216,7 +217,7 @@ namespace Apollo.Combat
                 string special=hero.Form.Model switch
                 {
                     0=>$"引月 · {GameData.Scythe.pullScale:0.##} 倍范围拉拽",1=>"贯日 · 按住蓄力，松开贯穿",
-                    2=>"疾影 · 沿途穿斩",3=>$"颂歌 · 半径 {GameData.Lyre.range:0.##} · 滚轮切换",_=>"特殊攻击"
+                    2=>"疾影 · 沿途穿斩",3=>$"颂歌 · 半径 {GameData.Lyre.range:0.##} · 滚轮切换",_=>hero.Form is ArsenalForm f?f.Skill:"特殊攻击"
                 };
                 RectFill(14,h-98,284,34,ink);
                 Label(23,h-95,270,"右键   "+special,Gold,16);
@@ -238,7 +239,7 @@ namespace Apollo.Combat
                 RectFill(left,top,110*hero.Charge,6,hero.Charge>=1?Gold:Ice);
             }
             RectFill(0,h-51,w,51,ink);
-            Label(0,h-41,w,"WASD  移动       鼠标  瞄准       左键  四段连击       Q  变形 / 接普攻变形斩       空格  闪避后接左键       Tab  换装       R  重试",
+            Label(0,h-41,w,"WASD  跑动    Shift  慢走    鼠标  瞄准    左键  四段连击    Q  变形 / 接普攻变形斩    空格  闪避后接左键    Tab  轮换武器    R  重试",
                   White,18,TextAnchor.MiddleCenter);
             if (hall.Waiting && !hall.Survey)
             {

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Apollo.Combat
 {
     // The CSVs own the values. This schema fixes names, types and safety limits.
-    public sealed class BalanceData
+    public sealed partial class BalanceData
     {
         [Sheet("Hero")] public readonly HeroSpec Hero = new();
         [Sheet("Hero")] public readonly InputSpec Input = new();
@@ -79,6 +79,9 @@ namespace Apollo.Combat
     {
         [Range(1f, 99999f)] public int maxHealth;
         [Range(0.1f, 30f)] public float baseSpeed;
+        [Range(.1f, .9f)] public float walkFactor;
+        [Range(30f, 240f)] public float walkSteps;
+        [Range(30f, 240f)] public float runSteps;
         [Range(0.03f, 1f)] public float dashTime;
         [Range(0f, 5f)] public float hitGrace;
         [Range(0f, 2f)] public float hurtStun;

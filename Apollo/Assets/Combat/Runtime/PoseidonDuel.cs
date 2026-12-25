@@ -249,10 +249,10 @@ namespace Apollo.Combat
             return new Vector3(Mathf.Clamp(p.x,bounds.xMin+margin,bounds.xMax-margin),0,
                                Mathf.Clamp(p.z,bounds.yMin+margin,bounds.yMax-margin));
         }
-        void Hurt(Vector3 from,int damage)
+        void Hurt(Vector3 from,int damage,bool blockable=true)
         {
             var v=Hero-from;
-            if(!CoralCover(from,Hero) && !room.Blocked(from,v)) room.Player.Hit(damage,v.normalized);
+            if(!CoralCover(from,Hero) && !room.Blocked(from,v)) room.Player.Hit(damage,v.normalized,blockable);
         }
         void Friendly(Func<Vector3,bool> inArea,int damage,Vector3 origin,HashSet<CombatEnemy> struck=null)
         {

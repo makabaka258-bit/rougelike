@@ -34,7 +34,7 @@ public static class CombatEventChecks
         try
         {
             tools.ResetOptions();
-            for(int model=0;model<4;model++)
+            for(int model=0;model<16;model++)
             {
                 tools.PracticeLink(model);
                 events.Clear();

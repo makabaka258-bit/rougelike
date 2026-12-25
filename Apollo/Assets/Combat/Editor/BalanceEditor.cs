@@ -25,6 +25,7 @@ public sealed class BalanceEditor : EditorWindow
     readonly Dictionary<string,string> names=new()
     {
         {"Hero","角色与手感"},
+        {"Arsenal","六把变形武器"},
         {"Scythe","弦月镰"},
         {"SunBow","长弓"},
         {"TwinBlades","双刀"},

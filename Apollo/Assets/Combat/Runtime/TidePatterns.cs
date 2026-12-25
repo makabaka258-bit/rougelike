@@ -56,7 +56,7 @@ namespace Apollo.Combat
             },gold);
             After(delay,()=>{
                 if(friendly) Friendly(x=>(x-at).magnitude<=radius,GameData.Columns.replyDamage,at);
-                else if((Hero-at).magnitude<=radius) Hurt(at,damage);
+                else if((Hero-at).magnitude<=radius) Hurt(at,damage,false);
                 Detail(Cue.Heavy);
                 During(0,.32f,p=>{
                     float h=3.5f*(1-p);
@@ -105,7 +105,7 @@ namespace Apollo.Combat
                 Arc(from,r,tint,.23f);
                 bool Crossed(Vector3 x)=>Mathf.Abs((x-from).magnitude-r)<GameData.Quake.width+speed*delta*.5f;
                 if(friendly) Friendly(Crossed,GameData.Quake.replyDamage,from,struck);
-                else if(!hit && Crossed(Hero)) { hit=true; Hurt(from,GameData.Quake.damage); }
+                else if(!hit && Crossed(Hero)) { hit=true; Hurt(from,GameData.Quake.damage,false); }
             },gold);
         }
         static float QuakeWindup=>GameData.Quake.startup;
@@ -189,7 +189,7 @@ namespace Apollo.Combat
                 if(hit || Mathf.Abs(route.Along(Hero)-reached)>GameData.Wall.width || route.SafeLane(route.Lane(Hero))) return;
                 hit=true;
                 if(flood && OnPlatform(Hero)) return;
-                Hurt(route.Origin(Hero,-route.extent),flood?GameData.Atlantis.waveDamage:gold?GameData.Wall.echoDamage:GameData.Wall.damage);
+                Hurt(route.Origin(Hero,-route.extent),flood?GameData.Atlantis.waveDamage:gold?GameData.Wall.echoDamage:GameData.Wall.damage,false);
             },gold);
             if(!gold && !flood)
                 Offer("反推巨浪",warning+travel,()=>{

@@ -148,7 +148,7 @@ namespace Apollo.Combat
                     {
                         heroMotor.Move(v.normalized*(delta*GameData.Vortex.strength));
                         room.Constrain(room.Player.transform,heroMotor.radius);
-                        if(v.magnitude<GameData.Vortex.core && clock>=pulse) { Hurt(at,GameData.Vortex.damage); pulse=clock+GameData.Vortex.interval; }
+                        if(v.magnitude<GameData.Vortex.core && clock>=pulse) { Hurt(at,GameData.Vortex.damage,false); pulse=clock+GameData.Vortex.interval; }
                     }
                     if(inverted && clock>=pulse)
                     {
@@ -159,7 +159,7 @@ namespace Apollo.Combat
                 });
                 After(GameData.Vortex.startup+GameData.Vortex.life,()=>{
                     if(inverted) Friendly(x=>(x-at).magnitude<GameData.Vortex.replyRadius,GameData.Vortex.replyFinal,at);
-                    else if((Hero-at).magnitude<GameData.Vortex.radius) Hurt(at,GameData.Vortex.final);
+                    else if((Hero-at).magnitude<GameData.Vortex.radius) Hurt(at,GameData.Vortex.final,false);
                     room.Ring(at,GameData.Vortex.radius,inverted?Purple:Ice);
                 });
             }

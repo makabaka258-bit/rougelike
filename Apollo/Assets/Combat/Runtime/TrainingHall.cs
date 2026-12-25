@@ -145,6 +145,25 @@ namespace Apollo.Combat
             ToggleTuning();
             valid &= !Room.Paused && !audio.Paused && audio==Room.Sound.Manager &&
                 audio.GetComponents<AudioSource>().Length==poolSize;
+#if UNITY_EDITOR || DEBUG
+            if(Debug.isDebugBuild)
+            {
+                bool links=true;
+                for(int model=4;model<16;model++)
+                {
+                    var tools=Room.Tools;
+                    tools.PracticeLink(model);
+                    Room.WaitForRelease=false;
+                    Room.Simulate(.01f,new CombatInput{aim=Vector3.forward*2,attackDown=true});
+                    for(int i=0;i<90 && tools.Dealt==0;i++) Room.Simulate(.01f,new CombatInput{aim=Vector3.forward*2});
+                    Room.Simulate(.01f,new CombatInput{aim=Vector3.forward*2,morph=true});
+                    for(int i=0;i<105;i++) Room.Simulate(.01f,new CombatInput{aim=Vector3.forward*2});
+                    links &= tools.Passed && tools.Totals(model^1).morphDamage>0;
+                }
+                valid &= links;
+                Debug.Log(links?"PASS A13 twelve links":"FAIL A13 twelve links");
+            }
+#endif
             Debug.Log(valid ? "PASS Apollo Player" : "FAIL Apollo Player");
             Application.Quit(valid ? 0 : 1);
         }
@@ -247,7 +266,7 @@ namespace Apollo.Combat
         }
         void Swap()
         {
-            weapon = weapon == Weapon.Crescent ? Weapon.Lyre : Weapon.Crescent;
+            weapon=(Weapon)(((int)Room.Player.Equipped+1)%8);
             Room.Player.Equip(weapon);
             Room.Sound.Manager.Play(SoundId.Swap);
         }
@@ -269,6 +288,8 @@ namespace Apollo.Combat
             else cam.transform.position=cameraOffset;
             Room.AppliedKick=lastKick=Room.Finished ? Vector3.zero : Room.CameraKick;
             cam.transform.position+=lastKick;
+            Room.ApplyKillFrame(cam,Time.deltaTime);
+            lastKick=Room.AppliedKick;
         }
 
         public void ToggleMap()

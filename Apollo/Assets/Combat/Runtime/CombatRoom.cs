@@ -71,6 +71,8 @@ namespace Apollo.Combat
             Finished = Paused = Waiting = false;
             enemies.Clear();
             shots.Clear();
+            pendingAreas.Clear(); boltHits.Clear();
+            focusTime=0;
             shakeTime=attackSpacing=0;
             if(!Sound) Sound=gameObject.AddComponent<CombatSound>();
             Sound.Setup(view,Tuning);
@@ -183,6 +185,7 @@ namespace Apollo.Combat
                 Duel?.Tick(dt);
                 foreach (var e in enemies) e.Tick(dt);
             }
+            TickAreas(dt);
             TickShots(dt);
             ResolveIfDone();
         }
@@ -193,6 +196,8 @@ namespace Apollo.Combat
             if (Duel != null && (Duel.Boss.Life == 0 || Player.Life == 0)) Duel.Clear();
             if (Player.Life > 0 && enemies.Exists(e => e.Life > 0)) return;
             Finished = true;
+            Player.FinishArsenal();
+            pendingAreas.Clear();
             Sound.Manager.Play(Player.Life>0 ? Audio.SoundId.Victory : Audio.SoundId.Defeat);
             var voice=Player.Life==0 ? Audio.SoundId.VoiceDeath :
                 Duel!=null && Sound.Manager.Has(Audio.SoundId.VoiceBossDeath) ?
@@ -220,7 +225,7 @@ namespace Apollo.Combat
             public Transform art;
             public Vector3 velocity;
             public float time, width;
-            public bool hostile, homing;
+            public bool hostile, homing, bolt, wave;
             public AttackStamp attack;
             public float trail;
             public CombatEnemy target;
@@ -236,7 +241,7 @@ namespace Apollo.Combat
         }
         public void Wave(Vector3 from, Vector3 aim, bool echo)
         {
-            AddShot(from, aim, true, echo ? Purple : Ice, GameData.Projectiles.waveWidth, GameData.Projectiles.waveSpeed, GameData.Projectiles.waveDamage);
+            AddShot(from, aim, true, echo ? Purple : Ice, GameData.Projectiles.waveWidth, GameData.Projectiles.waveSpeed, GameData.Projectiles.waveDamage).wave=true;
         }
         public void Arrow(Vector3 origin,Vector3 direction,int damage,bool giant)
         {
@@ -306,11 +311,28 @@ namespace Apollo.Combat
                     v -= side * Mathf.Clamp(Vector3.Dot(v, side), -s.width * .5f, s.width * .5f);
                     return (v - dir * along).sqrMagnitude <= radius * radius && !Blocked(Flat(start), Flat(target - start));
                 }
+                if(s.hostile && !s.wave && !spent && Player.Deflect(Flat(start-Player.transform.position)) &&
+                    !Blocked(Player.transform.position,Flat(start-Player.transform.position)))
+                {
+                    if(Player.Reflecting)
+                    {
+                        s.hostile=false;
+                        s.velocity=-s.velocity;
+                        s.attack=Player.LastAttack;
+                        s.art.rotation=Quaternion.LookRotation(s.velocity);
+                        Paint(s.art,Gold);
+                        Flash(start,Vector3.one*.34f,Gold,.1f);
+                        continue;
+                    }
+                    Destroy(s.art.gameObject);
+                    shots.RemoveAt(i);
+                    continue;
+                }
                 if (s.hostile)
                 {
                     if (Touches(Player.transform.position, GameData.Projectiles.hero))
                     {
-                        if (s.width <= 1 || !IsSafe(Player.transform.position)) Player.Hit(s.damage,dir);
+                        if (s.width <= 1 || !IsSafe(Player.transform.position)) Player.Hit(s.damage,dir,!s.wave);
                         spent = true;
                     }
                 }
@@ -332,7 +354,8 @@ namespace Apollo.Combat
                     }
                     if (first)
                     {
-                        first.Damage(s.damage, dir * GameData.Projectiles.push, false, !s.homing,s.homing?Contact.Music:Contact.Arrow,s.attack);
+                        if(!s.bolt || AcceptBolt(first,s.attack))
+                            first.Damage(s.damage,dir*GameData.Projectiles.push,false,!s.homing && !s.bolt && s.attack.model!=14,s.homing?Contact.Music:Contact.Arrow,s.attack);
                         spent = true;
                     }
                 }

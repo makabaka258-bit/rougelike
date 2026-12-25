@@ -1,6 +1,6 @@
 # A08 游戏数值调整
 
-日常改数值从 Unity 菜单 **Apollo → 游戏数值** 进入。11 张 UTF-8 CSV 共 631 项。窗口和 [Balance 目录](Assets/Combat/Resources/Balance) 编辑的是同一份项目数据。使用 Git 协作时提交改动的表即可。新表要连同 Unity 生成的 .meta 一起提交。
+日常改数值从 Unity 菜单 **Apollo → 游戏数值** 进入。12 张 UTF-8 CSV 共 1157 项。窗口和 [Balance 目录](Assets/Combat/Resources/Balance) 编辑的是同一份项目数据。使用 Git 协作时提交改动的表即可。新表要连同 Unity 生成的 .meta 一起提交。
 
 ## 第一次调试海神震怒
 
@@ -23,7 +23,8 @@ F4 用于临时比较。要让一个参数成为以后每次启动的初始值�
 
 | 文件 | 项数 | 例子 |
 | --- | ---: | --- |
-| [Hero](Assets/Combat/Resources/Balance/Hero.csv) | 61 | 生命、闪避、预输入、移动、顿帧、震动、辅助瞄准 |
+| [Hero](Assets/Combat/Resources/Balance/Hero.csv) | 64 | 生命、闪避、预输入、移动、步频、顿帧、震动、辅助瞄准 |
+| [Arsenal](Assets/Combat/Resources/Balance/Arsenal.csv) | 523 | 十二种形态各四段普攻、特殊、切入变形斩的七项参数，以及格挡、转速、蓄力、回收、击杀特写等参数 |
 | [Scythe](Assets/Combat/Resources/Balance/Scythe.csv) | 51 | 四段普通攻击、横扫、拉拽倍率、标记与引爆 |
 | [SunBow](Assets/Combat/Resources/Balance/SunBow.csv) | 59 | 箭数、散射、巨箭蓄力、弹速、判定宽度 |
 | [TwinBlades](Assets/Combat/Resources/Balance/TwinBlades.csv) | 48 | 横扫、突进长度、沿途伤害与击退 |

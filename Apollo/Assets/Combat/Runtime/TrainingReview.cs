@@ -11,8 +11,8 @@ namespace Apollo.Combat
             public int attacks, hits, damage, morphs, links, morphDamage;
         }
 
-        // The drill page only lists the four installed models. Other weapons still emit events.
-        readonly FormTotals[] totals = new FormTotals[4];
+        // Totals are indexed by the form that originally launched the attack.
+        readonly FormTotals[] totals = new FormTotals[ArsenalForm.Names.Length];
         readonly HashSet<CombatEnemy> normalTargets = new();
         int normalId, linkedId;
         public int Drill { get; private set; } = -1;
@@ -98,7 +98,7 @@ namespace Apollo.Combat
             Room.ClearPracticeEnemies();
             Drill=model;
             Equip(model);
-            Hero.Warp(Vector3.back*2);
+            Hero.Warp(Vector3.back*(model>=4?1.65f:2));
             Room.Spawn(EnemyKind.Pursuer,Vector3.zero);
             Physics.SyncTransforms();
             Note="单靶练习已就绪，关闭面板后左键命中再按 Q。R 重练，F3 返回浅水试验。";

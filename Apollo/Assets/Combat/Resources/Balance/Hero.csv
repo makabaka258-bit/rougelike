@@ -1,6 +1,9 @@
 ﻿id,value,分组,参数
 Hero.maxHealth,100,阿波罗,生命上限
 Hero.baseSpeed,5.9,阿波罗,移动速度（米/秒）
+Hero.walkFactor,0.55,阿波罗,慢走移速倍率
+Hero.walkSteps,107,阿波罗,慢走步频（步/分钟）
+Hero.runSteps,180,阿波罗,奔跑步频（步/分钟）
 Hero.dashTime,0.145,阿波罗,闪避持续（秒）
 Hero.hitGrace,0.62,阿波罗,受伤保护（秒）
 Hero.hurtStun,0.14,阿波罗,受击硬直（秒）

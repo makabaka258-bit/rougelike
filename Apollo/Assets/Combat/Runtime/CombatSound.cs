@@ -28,6 +28,16 @@ namespace Apollo.Combat
 
         public void WeaponAction(int model,Strike strike,int stage)
         {
+            if(model>=4 && model<=15)
+            {
+                // New forms share one swing across normal stages and dash attacks.
+                var action=strike switch { Strike.Special=>1, Strike.Morph=>2, _=>0 };
+                var sound=SoundId.GreatswordAttack+(model-4)*3+action;
+                if(Manager.Has(sound)) Manager.Play(sound,settings.volume);
+                else Play(strike==Strike.Morph ? Cue.Morph : Cue.Cut);
+                Manager.Play(SoundId.VoiceAttack);
+                return;
+            }
             if(model<0 || model>=weaponBases.Length) { Play(Cue.Note); return; }
             int offset=strike switch
             {
@@ -39,6 +49,9 @@ namespace Apollo.Combat
             else Play(weaponFallbacks[model]);
             Manager.Play(SoundId.VoiceAttack);
         }
+
+        public void Footstep(bool walking) =>
+            Manager.Play(walking ? SoundId.WalkStep : SoundId.RunStep,settings.volume);
 
         public void PoseidonAction(PoseidonDuel.Move move)
         {

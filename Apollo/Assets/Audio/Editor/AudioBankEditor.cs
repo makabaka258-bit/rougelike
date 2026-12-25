@@ -7,7 +7,8 @@ using UnityEngine;
 public sealed class AudioBankEditor : Editor
 {
     const string Path="Assets/Audio/Resources/ApolloAudio.asset";
-    static readonly string[] tabs={"通用","弦月镰","长弓","双刀","里拉琴","波塞冬","音乐","环境","配音","界面"};
+    static readonly string[] tabs={"通用","弦月镰","长弓","双刀","里拉琴","波塞冬","音乐","环境","配音","界面",
+        "日蚀之牙","破晓神盾","赫利俄斯之轮","天穹之柱","泰坦之怒","缪斯之翼"};
     int tab;
     string search="";
     bool emptyOnly;

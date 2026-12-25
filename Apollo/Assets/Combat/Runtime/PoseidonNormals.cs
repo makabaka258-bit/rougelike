@@ -51,6 +51,14 @@ namespace Apollo.Combat
                 During(launch,range/GameData.Blades.speed,p=>{
                     if(spent) return;
                     var tip=at+dir*(p*range);
+                    if(room.Player.Deflect(Flat(tip-Hero)) && !room.Blocked(Hero,tip-Hero))
+                    {
+                        spent=true;
+                        room.Flash(tip+Vector3.up*.7f,Vector3.one*.45f,Gold,.13f);
+                        if(room.Player.Reflecting)
+                            room.Bolt(tip,-dir,GameData.Blades.damage,range,room.Player.LastAttack);
+                        return;
+                    }
                     Arc(tip-dir*1.45f,1.45f,Ice,.21f,72,yaw);
                     Vector3 v=Hero-tip;
                     if(Mathf.Abs(Vector3.Dot(v,dir))<GameData.Blades.depth && Mathf.Abs(Vector3.Dot(v,Turn(dir,90)))<GameData.Blades.width)
@@ -195,7 +203,7 @@ namespace Apollo.Combat
                     Arc(at,GameData.Coral.radius*p,Ice,.13f);
                 });
                 After(GameData.Coral.startup,()=>{
-                    if((Hero-at).magnitude<=GameData.Coral.radius) Hurt(at,GameData.Coral.damage);
+                    if((Hero-at).magnitude<=GameData.Coral.radius) Hurt(at,GameData.Coral.damage,false);
                     // Don't trap the player or stack character controllers on emergence.
                     if(CanOccupy(at,GameData.Coral.collision,true) && (Center-at).magnitude>=1.3f)
                         Hazard(EnemyKind.Coral,at,GameData.Coral.life);
@@ -275,7 +283,7 @@ namespace Apollo.Combat
                     Face(Hero-Center);
                     Detail(Cue.Heavy);
                     room.Ring(at,GameData.Dive.radius,Ice);
-                    if((Hero-at).magnitude<=GameData.Dive.radius) Hurt(at,GameData.Dive.damage);
+                    if((Hero-at).magnitude<=GameData.Dive.radius) Hurt(at,GameData.Dive.damage,false);
                     During(0,.34f,p=>Leap=3.3f*p*(1-p));
                 });
             });

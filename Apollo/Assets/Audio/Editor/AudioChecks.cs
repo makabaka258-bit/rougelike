@@ -44,11 +44,45 @@ public static class AudioChecks
                 Expect((SoundId.SeaWall+(int)move).ToString()=="Sea"+move,"boss mapping "+move);
 
             hall.StartPractice(0);
+            for(int model=4;model<=15;model++)
+            {
+                var first=SoundId.GreatswordAttack+(model-4)*3;
+                foreach(var strike in new[]{Strike.Normal,Strike.Special,Strike.Morph,Strike.Dash})
+                {
+                    var id=first+(strike==Strike.Special?1:strike==Strike.Morph?2:0);
+                    var clip=original.Get(id).clip;
+                    audio.ResetEncounter();
+                    room.Sound.WeaponAction(model,strike,4);
+                    Expect(clip && sources.Any(s=>s.clip==clip),"weapon route "+id);
+                }
+            }
             audio.UseBank(bank);
             Expect(GameAudio.GetOrCreate()==audio,"single manager");
             Expect(!audio.Play(SoundId.VoiceAttack),"empty optional clip");
             room.Sound.Play(Cue.Shot);
             Expect(sources.Any(s=>s.clip && s.clip.name=="Shot"),"synthesis fallback");
+            Assign(SoundId.WalkStep,a);
+            Assign(SoundId.RunStep,b);
+            foreach(bool walking in new[]{false,true})
+            {
+                hall.StartPractice(0);
+                var hero=room.Player;
+                var input=new CombatInput{move=Vector3.left,walk=walking};
+                int start=audio.PlayCount;
+                for(int i=0;i<40;i++) hero.Tick(.025f,input);
+                Expect(audio.PlayCount-start==(walking?2:3),"step cadence "+walking);
+                Expect(sources.Any(s=>s.clip==(walking?a:b)),"step sound "+walking);
+                for(int i=0;i<40;i++) hero.Tick(.025f,default);
+                Expect(audio.PlayCount-start==(walking?2:3),"idle has no steps");
+            }
+            hall.StartPractice(0);
+            room.Player.Tick(.025f,new CombatInput{move=Vector3.left,dodge=true});
+            Expect(!sources.Any(s=>s.clip==a || s.clip==b),"dash has no steps");
+            for(int i=0;i<120;i++) room.Player.Tick(.025f,new CombatInput{move=Vector3.left});
+            int atWall=audio.PlayCount;
+            for(int i=0;i<40;i++) room.Player.Tick(.025f,new CombatInput{move=Vector3.left});
+            Expect(atWall==audio.PlayCount,"pushing into wall has no steps");
+            hall.StartPractice(0);
             audio.ResetEncounter();
             Assign(SoundId.Shot,a);
             room.Sound.WeaponAction(1,Strike.Normal,1);

@@ -9,6 +9,7 @@ namespace Apollo.Combat
     public struct CombatInput
     {
         public Vector3 move, aim;
+        public bool walk;
         public bool attackDown, stick, attack, special, specialDown, specialUp, dodge, morph, interact, swap;
         public int cycle, power;
     }
@@ -29,6 +30,7 @@ namespace Apollo.Combat
             return new CombatInput
             {
                 move = new Vector3(Axis(KeyCode.D,KeyCode.A),0,Axis(KeyCode.W,KeyCode.S)),
+                walk = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift),
                 aim = aim, attack = Input.GetMouseButton(0), attackDown = Input.GetMouseButtonDown(0),
                 special = Input.GetMouseButton(1), specialDown = Input.GetMouseButtonDown(1),
                 specialUp = Input.GetMouseButtonUp(1), dodge = Input.GetKeyDown(KeyCode.Space),

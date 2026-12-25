@@ -149,6 +149,24 @@ MonoBehaviour:
     volume: 1
     pitchVariation: 0
     cooldown: 0.032
+  - id: 21
+    clip: {fileID: 8300000, guid: 65a5519d7f5d42b6b0108f89f9b8edb8, type: 3}
+    variants:
+    - {fileID: 8300000, guid: 3ca5245db6c74bf0be599fa793160780, type: 3}
+    - {fileID: 8300000, guid: fc1b59ec7b3841ccb470672fa89078ea, type: 3}
+    - {fileID: 8300000, guid: dd7e800a7cdd48e1b5448a246f95d2c6, type: 3}
+    volume: 0.44
+    pitchVariation: 0.018
+    cooldown: 0.1
+  - id: 22
+    clip: {fileID: 8300000, guid: cf882e60cef944c7a20a87a7c8c28da8, type: 3}
+    variants:
+    - {fileID: 8300000, guid: bd2618ec8e0a4a728f98d95a935168df, type: 3}
+    - {fileID: 8300000, guid: 702696d215ca4133b2f6a385c31f620e, type: 3}
+    - {fileID: 8300000, guid: 83230453ed1a4f7bb79e8ef37240cd1d, type: 3}
+    volume: 0.47
+    pitchVariation: 0.018
+    cooldown: 0.1
   - id: 100
     clip: {fileID: 0}
     variants: []
@@ -569,3 +587,219 @@ MonoBehaviour:
     volume: 1
     pitchVariation: 0
     cooldown: 0.032
+  - id: 700
+    clip: {fileID: 8300000, guid: 268e268ab97640fe941ec2f977bbf5f8, type: 3}
+    variants: []
+    volume: 0.37
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 701
+    clip: {fileID: 8300000, guid: 8f98ed2bc87a413383693e7c33000555, type: 3}
+    variants: []
+    volume: 0.51
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 702
+    clip: {fileID: 8300000, guid: da0a391e15b94e419b0734c021138c74, type: 3}
+    variants: []
+    volume: 0.46
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 703
+    clip: {fileID: 8300000, guid: f3d25a48dc9a4a46ac88e5bd56cb000b, type: 3}
+    variants: []
+    volume: 0.37
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 704
+    clip: {fileID: 8300000, guid: 7e4709fbfc9d497699b6c7f2c1d921be, type: 3}
+    variants: []
+    volume: 0.51
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 705
+    clip: {fileID: 8300000, guid: 970ba1a122b3470ba94e530dd6e46a37, type: 3}
+    variants: []
+    volume: 0.46
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 706
+    clip: {fileID: 8300000, guid: 88813b8f63724498bbccee921b0c3e48, type: 3}
+    variants: []
+    volume: 0.37
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 707
+    clip: {fileID: 8300000, guid: 641a6ed3f3d34164bf94f39e658d243b, type: 3}
+    variants: []
+    volume: 0.51
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 708
+    clip: {fileID: 8300000, guid: c0acbdb0c828457da320c4e7202e335f, type: 3}
+    variants: []
+    volume: 0.46
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 709
+    clip: {fileID: 8300000, guid: b296b4a63d6f4c6dbae0bf5bf64eaf6e, type: 3}
+    variants: []
+    volume: 0.37
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 710
+    clip: {fileID: 8300000, guid: 7a07c18ee93749cdb73a5e7aa39a969c, type: 3}
+    variants: []
+    volume: 0.51
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 711
+    clip: {fileID: 8300000, guid: 3949dea23f364703bcddec4c10a60729, type: 3}
+    variants: []
+    volume: 0.46
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 712
+    clip: {fileID: 8300000, guid: eebf97c7f9144caeb33ae754e6742e23, type: 3}
+    variants: []
+    volume: 0.37
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 713
+    clip: {fileID: 8300000, guid: c64575e7f0084aa3ab039041b15d5088, type: 3}
+    variants: []
+    volume: 0.51
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 714
+    clip: {fileID: 8300000, guid: 419a0301f94f41868ab282a2aa8606f0, type: 3}
+    variants: []
+    volume: 0.46
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 715
+    clip: {fileID: 8300000, guid: 2ad6242c3ef44599b662f468e2047315, type: 3}
+    variants: []
+    volume: 0.37
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 716
+    clip: {fileID: 8300000, guid: 8226128f05ba4156ad25efb955e2ef65, type: 3}
+    variants: []
+    volume: 0.51
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 717
+    clip: {fileID: 8300000, guid: 0faf47de5e9c4abbba8d8375b7950b51, type: 3}
+    variants: []
+    volume: 0.46
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 718
+    clip: {fileID: 8300000, guid: a6dc14038d4e4202a9251635c09694e7, type: 3}
+    variants: []
+    volume: 0.37
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 719
+    clip: {fileID: 8300000, guid: 9b047f0f6bf546beae79927248c89cc4, type: 3}
+    variants: []
+    volume: 0.51
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 720
+    clip: {fileID: 8300000, guid: 330bbe71309d4d058c8cfd2fdb2fab84, type: 3}
+    variants: []
+    volume: 0.46
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 721
+    clip: {fileID: 8300000, guid: d4e7ff108ae54bf78d699df954eb06d8, type: 3}
+    variants: []
+    volume: 0.37
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 722
+    clip: {fileID: 8300000, guid: 06910ee645db40a9ae07865bb2de1eae, type: 3}
+    variants: []
+    volume: 0.51
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 723
+    clip: {fileID: 8300000, guid: ae567a5a3c2f4a96b2461a454647aa1b, type: 3}
+    variants: []
+    volume: 0.46
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 724
+    clip: {fileID: 8300000, guid: c8630ea44a0045c7ad6ea735e1ca50b1, type: 3}
+    variants: []
+    volume: 0.37
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 725
+    clip: {fileID: 8300000, guid: 8b2537c9bedd4582a7536046ea25128d, type: 3}
+    variants: []
+    volume: 0.51
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 726
+    clip: {fileID: 8300000, guid: 08f3db730ad04f479ae5c4eeee73c884, type: 3}
+    variants: []
+    volume: 0.46
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 727
+    clip: {fileID: 8300000, guid: beeb534be8a54800b6fdc38fc316f932, type: 3}
+    variants: []
+    volume: 0.37
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 728
+    clip: {fileID: 8300000, guid: b3c84beeae894c87a0cc5b6e659c8028, type: 3}
+    variants: []
+    volume: 0.51
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 729
+    clip: {fileID: 8300000, guid: 7ee7179997c0446ca6377073a7af7904, type: 3}
+    variants: []
+    volume: 0.46
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 730
+    clip: {fileID: 8300000, guid: 270db5ffe38a4290893aff1c133cf5e1, type: 3}
+    variants: []
+    volume: 0.37
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 731
+    clip: {fileID: 8300000, guid: 1e762b00a6ab4c06b4a4ca9b8094a159, type: 3}
+    variants: []
+    volume: 0.51
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 732
+    clip: {fileID: 8300000, guid: caba9619910a41f1a7ab4bff8cddc42c, type: 3}
+    variants: []
+    volume: 0.46
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 733
+    clip: {fileID: 8300000, guid: 7d6bc260519849de9fe2467d5af8774d, type: 3}
+    variants: []
+    volume: 0.37
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 734
+    clip: {fileID: 8300000, guid: 8aad718bb8ac4e3db99e5a26a42edcf9, type: 3}
+    variants: []
+    volume: 0.51
+    pitchVariation: 0.023
+    cooldown: 0.042
+  - id: 735
+    clip: {fileID: 8300000, guid: 9fcd11cba512483285e7202d8a857c87, type: 3}
+    variants: []
+    volume: 0.46
+    pitchVariation: 0.023
+    cooldown: 0.042

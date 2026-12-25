@@ -5,7 +5,7 @@ using static Apollo.Combat.Balance;
 
 namespace Apollo.Combat
 {
-    public enum Weapon { Crescent, Lyre }
+    public enum Weapon { Crescent, Lyre, Eclipse, Dawn, Helios, Sky, Titan, Muse }
     public enum EnemyKind { Pursuer, Oracle, TideKeeper, Tentacle, Coral, Bubble }
     public enum Power { Plague, Harmony, Purify }
 

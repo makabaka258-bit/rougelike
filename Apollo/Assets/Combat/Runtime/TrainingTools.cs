@@ -133,7 +133,7 @@ namespace Apollo.Combat
 
         public void Equip(int index)
         {
-            if(Room.Finished || index<0 || index>3) return;
+            if(Room.Finished || index<0 || index>=ArsenalForm.Names.Length) return;
             hall.TestEquip(index);
         }
 
@@ -280,7 +280,7 @@ namespace Apollo.Combat
         }
         internal void TestEquip(int index)
         {
-            weapon=index<2 ? Weapon.Crescent : Weapon.Lyre;
+            weapon=(Weapon)(index/2);
             Room.Player.TestForm(weapon,index%2!=0);
         }
         public void TestBoss(bool returned,bool equipped=true)
